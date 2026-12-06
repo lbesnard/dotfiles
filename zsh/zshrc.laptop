@@ -86,7 +86,16 @@ if command -v task > /dev/null && [[ -n "$TMUX" ]]; then
     if [[ "$(< $LAST_PROMPT_FILE 2>/dev/null)" != "$TODAY" ]]; then
         export PATH="/home/$USER/miniforge3/bin:$PATH"
         if (( $+commands[task-tui] )); then
-          task-tui
+          # task-tui runs a blocking `task sync` on start and exit (10s timeout each).
+          # Right after resume/lid-open the network isn't up yet and the pane looks hung,
+          # so skip syncing unless the server answers within 2s.
+          _sync_url=$(task _get rc.sync.server.url 2>/dev/null)
+          if [[ -n $_sync_url ]] && curl -s -o /dev/null --max-time 2 "$_sync_url"; then
+            task-tui
+          else
+            task-tui --no-sync
+          fi
+          unset _sync_url
         else
            echo "run python3 -m pip install git+https://github.com/lbesnard/task-tui.git"
         fi

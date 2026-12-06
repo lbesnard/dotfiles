@@ -44,6 +44,7 @@ Preview Load Full Image Size=false
 Preview Magnifier Size=150
 Preview Magnifier Zoom Factor=1.5
 Preview Overlay=false
+Preview Pan Icon Widget=true
 Preview Scale Fit To Window=false
 Preview Show Icons=true
 Rating Filter Condition=0
@@ -92,10 +93,10 @@ TreeView Font=Montserrat,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 Update Type=0
 
 [AlbumFolderView Sidebar]
-CurrentIndex=2487
-Expansion=0,1,1306,1322,2490,2489,2487,2486,2485,2481,1640,1639,1340,1336,1339,1338,1337,1315,1313,1312,1283,1300,1288,1291,1290,1289,1287,1286,1285,1279,1269,1258,1249,1238,1237,1236,1208,1198,1199,1197,1196,1195,1182,1163,1162,1161,1155,903,759,598,528,514,516,513,511,508,506,501,496,495,421,419,420,417,416,415,414,413,412,409,408,318,339,338,337,321,320,319,317,300,299,293,130,129,128,127,124,120,123,122,111,108,106,1325,1332,1333
+CurrentIndex=2491
+Expansion=0,1,1306,1322,2491,2492,2490,2489,2487,2486,2485,2481,1640,1639,1340,1336,1339,1338,1337,1315,1313,1312,1283,1300,1288,1291,1290,1289,1287,1286,1285,1279,1269,1258,1249,1238,1237,1236,1208,1198,1199,1197,1196,1195,1182,1163,1162,1161,1155,903,759,598,528,514,516,513,511,508,506,501,496,495,421,419,420,417,416,415,414,413,412,409,408,318,339,338,337,321,320,319,317,300,299,293,130,129,128,127,124,120,123,122,111,108,106,1325,1332,1333
 RestoreChecked=false
-Selection=2487
+Selection=2491
 SortColumn=0
 SortOrder=1
 
@@ -130,7 +131,7 @@ TagComboBox-Checked=
 TagComboBox-CurrentIndex=237
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=756,364
+TagComboBox-Selection=236,364
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 UseWholeAlbumsEntry=true
@@ -271,7 +272,7 @@ ColorName_white=White
 ColorName_yellow=Yellow
 
 [CoreDB Settings]
-Recently Used Tags=383,26,626,24,806,952,882,951,762,774
+Recently Used Tags=383,626,26,24,806,952,882,951,762,774
 
 [DMetadata Settings]
 readingAllTags=false
@@ -1009,7 +1010,7 @@ tagPaths=1
 
 [Database Settings]
 Database Connectoptions=
-Database Encrypted Password=AwLDw8M=
+Database Encrypted Password=AwI+Pj4=
 Database Hostname=
 Database Name=/home/lbesnard/Documents/Digikam/
 Database Name Face=/home/lbesnard/Documents/Digikam/
@@ -1042,7 +1043,7 @@ Minimized=false
 RestoreSize=-1
 
 [Digikam Right Sidebar]
-ActiveTab=4
+ActiveTab=6
 DigikamProperties Expanded=true
 FileProperties Expanded=true
 ItemProperties Expanded=true
@@ -1232,6 +1233,8 @@ Face Detection Model=0
 Face Detection Size=3
 Face Recognition Accuracy=7
 Face Recognition Model=0
+Face Scan All File Types=true
+Face Scan File Types=
 Face Scan Main Task=Detect
 Face Scan Task=0
 Face Use Full CPU=true
@@ -1239,7 +1242,7 @@ TagComboBox-Checked=
 TagComboBox-CurrentIndex=4
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=756,364
+TagComboBox-Selection=236,364
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 Use Full CPU=false
@@ -1262,10 +1265,10 @@ Last search album tag relation=0
 Last search results restriction=0
 Lower bound for minimum similarity=40
 TagComboBox-Checked=
-TagComboBox-CurrentIndex=756
+TagComboBox-CurrentIndex=236
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=756
+TagComboBox-Selection=236
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 UseWholeAlbumsEntry=false
@@ -1391,7 +1394,7 @@ Time Zone=34
 
 [Geolocation Edit Settings][Map Widget]
 Backend=marble
-Center=geo:-43.0044735525,146.941128298
+Center=geo:-43.0959015492,146.636303374
 GoogleMaps Map Type=ROADMAP
 GoogleMaps Show Map Type Control=true
 GoogleMaps Show Navigation Control=true
@@ -1410,7 +1413,7 @@ Show Thumbnails=true
 Show numbers on items=true
 Thumbnail Grouping Radius=30
 Thumbnail Size=60
-Zoom=marble:2495
+Zoom=marble:2357
 
 [Geolocation Edit Settings][Reverse Geocoding Widget]
 Hide options=true
@@ -1425,7 +1428,7 @@ Keep old results=false
 Search backend=osm
 
 [Geolocation Edit Settings][Tree View]
-Header State=AAAA/wAAAAAAAAABAAAAAQAAAAABAAAAAAAAAAAAAAANAA4AAAADAAAACwAAAGQAAAAKAAAAZAAAAAkAAABkAAAFLAAAAA0BAQABAAAAAAAAAAAAAAAAZP////8AAACBAAAAAAAAAA0AAACHAAAAAQAAAAAAAABkAAAAAQAAAAAAAADOAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAEbAAAAAQAAAAAAAAPoAAAAAGQAAAAAAAAAAAAAAAAAAAAB
+Header State=AAAA/wAAAAAAAAABAAAAAQAAAAABAAAAAAAAAAAAAAANAA4AAAADAAAACgAAAGQAAAALAAAAZAAAAAkAAABkAAAFLAAAAA0BAQABAAAAAAAAAAAAAAAAZP////8AAACBAAAAAAAAAA0AAACHAAAAAQAAAAAAAABkAAAAAQAAAAAAAADOAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAABkAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAEbAAAAAQAAAAAAAAPoAAAAAGQAAAAAAAAAAAAAAAAAAAAB
 Image List Thumbnail Size=135
 
 [Grouping Behaviour]
@@ -1487,7 +1490,7 @@ TagComboBox-Checked=
 TagComboBox-CurrentIndex=237
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=756,364
+TagComboBox-Selection=236,364
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 UseWholeAlbumsEntry=true
@@ -1543,7 +1546,7 @@ ShowImageSettingsDialog=true
 SixteenBitsImage=true
 SplitterState=AAAA/wAAAAEAAAACAAAHXAAAAVUB/////wAAAAABAQ==
 TIFFCompression=false
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAAAAAEIAAAD0/wCAAAAAfsAAAAeAGUAZABpAHQAbwByAF8AdABoAHUAbQBiAGIAYQByAAAAAAAAAAPTAAAAVwD///8AAAdcAAAEZQAAAAQAAAAEAAAACAAAAAj8AAAAAA==
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAAAAAEIAAAD0/wCAAAAAfsAAAAeAGUAZABpAHQAbwByAF8AdABoAHUAbQBiAGIAYQByAAAAAAAAAAPTAAAASgD///8AAAdcAAAEZQAAAAQAAAAEAAAACAAAAAj8AAAAAA==
 Unclip Color=0
 UnderExposureColor=255,255,255
 UnderExposureIndicator=false
@@ -1643,7 +1646,7 @@ Version Properties Tab=versions
 Version Properties View Mode=2
 
 [Import Filters]
-CurrentFilter=4
+CurrentFilter=2
 Filter0=All Files|false|||
 Filter1=Only New Files|true|||
 Filter2=Raw Files|false|||image/x-nikon-nef;image/x-fuji-raf;image/x-adobe-dng;image/x-panasonic-raw;image/x-olympus-orf;image/x-kodak-dcr;image/x-kodak-k25;image/x-sony-arw;image/x-minolta-mrw;image/x-kodak-kdc;image/x-sigma-x3f;image/x-sony-srf;image/x-pentax-pef;image/x-panasonic-raw2;image/x-canon-crw;image/x-sony-sr2;image/x-canon-cr2
@@ -1654,7 +1657,7 @@ IgnoreNames=mgr_data pgr_mgr
 
 [Import MainWindow]
 SplitterState=AAAA/wAAAAEAAAABAAABoAH/////AAAAAAEB
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAXpAAAAhPwBAAAAAfsAAAAeAGkAbQBwAG8AcgB0AF8AdABoAHUAbQBiAGIAYQByCAAAAAAAAAXpAAAAVwD///8AAAXpAAAEUQAAAAQAAAAEAAAACAAAAAj8AAAAAA==
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAIXAAAAhPwBAAAAAfsAAAAeAGkAbQBwAG8AcgB0AF8AdABoAHUAbQBiAGIAYQByCAAAAAAAAAIXAAAAVwD///8AAAIXAAAB0wAAAAQAAAAEAAAACAAAAAj8AAAAAA==
 
 [Import Settings]
 Default Icon Size=142
@@ -1766,7 +1769,7 @@ FullScreen Hide ToolBars=false
 Horizontal Splitter State=AAAA/wAAAAEAAAADAAABdQAAAFcAAAF1Af////8AAAAAAQE=
 Navigate By Pair=false
 Show Thumbbar=true
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAANmAAAAwPwBAAAAAfsAAAAmAGwAaQBnAGgAdAB0AGEAYgBsAGUAXwB0AGgAdQBtAGIAYgBhAHIAAAAAAAAAA2YAAABXAP///wAAA2YAAAQIAAAABAAAAAQAAAAIAAAACPwAAAAA
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAANmAAAAwPwBAAAAAfsAAAAmAGwAaQBnAGgAdAB0AGEAYgBsAGUAXwB0AGgAdQBtAGIAYgBhAHIAAAAAAAAAA2YAAABKAP///wAAA2YAAAQIAAAABAAAAAQAAAAIAAAACPwAAAAA
 
 [LightTable Settings][Left Sidebar]
 ActiveTab=0
@@ -1776,7 +1779,7 @@ ItemProperties Expanded=true
 LocationProperties Expanded=true
 Minimized=true
 PhotographProperties Expanded=true
-RestoreSize=31
+RestoreSize=29
 RightsProperties Expanded=true
 TagsProperties Expanded=true
 VideoProperties Expanded=true
@@ -1858,7 +1861,7 @@ ItemProperties Expanded=true
 LocationProperties Expanded=true
 Minimized=true
 PhotographProperties Expanded=true
-RestoreSize=30
+RestoreSize=28
 RightsProperties Expanded=true
 TagsProperties Expanded=true
 VideoProperties Expanded=true
@@ -1933,9 +1936,9 @@ Version Properties Tab=versions
 Version Properties View Mode=2
 
 [MainWindow]
-InitialAlbumID=2487
+InitialAlbumID=2491
 SplitterState=AAAA/wAAAAEAAAADAAABXgAABHMAAAFVAf////8AAAAAAQE=
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAARzAAAAhPwBAAAAAfsAAAAmAG0AYQBpAG4AdwBpAG4AZABvAHcAXwB0AGgAdQBtAGIAYgBhAHIIAAAAAAAABHMAAABXAP///wAABHMAAAQVAAAABAAAAAQAAAAIAAAACPwAAAAA
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAR1AAAAhPwBAAAAAfsAAAAmAG0AYQBpAG4AdwBpAG4AZABvAHcAXwB0AGgAdQBtAGIAYgBhAHIIAAAAAAAABHUAAABKAP///wAABHUAAAREAAAABAAAAAQAAAAIAAAACPwAAAAA
 
 [MaintenanceDlg Settings]
 1920x1200 screen: Window-Maximized=true
@@ -2046,11 +2049,11 @@ nonaBinary[$e]=
 pano_modifyBinary[$e]=
 
 [People Sidebar]
-CurrentIndex=75
-Expansion=75,383,26,23,201,528,55,54,539,69,4,7,5,6,396,395,565,71,270,93,390,112,398,364,375
+CurrentIndex=101
+Expansion=75,23,326,138,493,615,101,383,201,528,55,54,26,539,69,106,4,7,5,6,396,395,565,71,270,93,390,112,398,364,375
 FaceScanWidgetExpanded=true
 RestoreChecked=false
-Selection=75
+Selection=101
 SortColumn=0
 SortOrder=0
 
@@ -2290,7 +2293,7 @@ FullScreen Hide StatusBar=false
 FullScreen Hide ToolBars=false
 Horizontal Splitter State=AAAA/wAAAAEAAAACAAAA/wAAAVUB/////wAAAAABAQ==
 Show Thumbbar=true
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAMAAAAAAAAAAPwBAAAAAfsAAAAeAHMAdQByAHYAZQB5AF8AdABoAHUAbQBiAGIAYQByAQAAAAD/////AAAAVwD///8AAAAAAAAAAAAAAAQAAAAEAAAACAAAAAj8AAAAAA==
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAMAAAAAAAAAAPwBAAAAAfsAAAAeAHMAdQByAHYAZQB5AF8AdABoAHUAbQBiAGIAYQByAQAAAAD/////AAAASgD///8AAAAAAAAAAAAAAAQAAAAEAAAACAAAAAj8AAAAAA==
 
 [Survey Settings][Sidebar]
 ActiveTab=0
@@ -2300,7 +2303,7 @@ ItemProperties Expanded=true
 LocationProperties Expanded=true
 Minimized=true
 PhotographProperties Expanded=true
-RestoreSize=48
+RestoreSize=46
 RightsProperties Expanded=true
 TagsProperties Expanded=true
 VideoProperties Expanded=true
