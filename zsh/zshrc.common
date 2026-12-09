@@ -349,6 +349,10 @@ export TLDR_DESCRIPTION='green'
 export TLDR_CODE='red'
 export TLDR_PARAM='blue'
 
+# zsh highlights pasted text in reverse video (paste:standout); it stays until the next
+# edit, and the cursor (also reverse video) becomes invisible inside it.
+zle_highlight=('paste:none')
+
 # -----------------------------
 # Keybindings
 # -----------------------------
