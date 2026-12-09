@@ -310,7 +310,7 @@ set -g pane-border-format " [ ###P #T  #(sleep 0.25;ps -t #{pane_tty} -o args= |
 bind-key T command-prompt -p "Title for pane: " "select-pane -T '%%'"
 
 # move current pane to another window (prompts for target window index/name)
-bind-key J command-prompt -p "join pane to window:" "join-pane -t ':%%'"
+bind-key M-j command-prompt -p "join pane to window:" "join-pane -t ':%%'"
 
 
 bind-key -n C-s run-shell ' \
