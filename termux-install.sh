@@ -32,7 +32,7 @@ pkg upgrade -y -o Dpkg::Options::=--force-confnew
 
 # Core tools: must install, the setup is useless without them.
 log "Installing core packages"
-pkg install -y git curl zsh tmux perl python starship zoxide fzf openssh neovim age
+pkg install -y git curl zsh tmux perl python python-pip starship zoxide fzf openssh neovim age
 
 # Extras (Termux equivalents of Fleet-Control's homebrew_packages.yml). Installed one by one
 # so a package missing from the Termux repo is skipped instead of aborting the script.
@@ -50,6 +50,11 @@ for p in $EXTRAS; do
     pkg install -y "$p" >/dev/null 2>&1 && echo "  + $p" || skipped="$skipped $p"
 done
 [ -z "$skipped" ] || echo "  not installed (unavailable or failed):$skipped"
+
+# pre-commit is not a Termux package, so it comes from pip. Needed before ./install, which
+# enables the secrets git hooks. Non-fatal: ./secrets has a native git-hook fallback.
+log "Installing pre-commit (pip)"
+pip install pre-commit || echo "  pre-commit failed to install; continuing"
 
 # --- 2. dotfiles -------------------------------------------------------------
 if [ -d "$DOTFILES_DIR/.git" ]; then
