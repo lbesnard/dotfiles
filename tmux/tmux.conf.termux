@@ -1,5 +1,5 @@
 # Termux local config for Oh my tmux! (~/.tmux.conf.local -> this file)
-# Same look and keys as the servers (tmux.conf.ssh, prefix C-b), plus phone tweaks below.
+# Same look and keys as the servers (tmux.conf.ssh, but prefix C-a), plus phone tweaks below.
 # Needs (pkg install): tmux perl. Clipboard: pkg install termux-api + the Termux:API app.
 
 source-file ~/.tmux.conf.ssh
@@ -13,6 +13,11 @@ tmux_conf_update_plugins_on_reload=false
 set -g mouse on                          # touch scrolling / selecting
 set -g pane-border-status off            # save a row on a small screen
 set -g default-shell zsh
+
+# prefix C-a instead of the servers' C-b (C-s still cycles prefixes)
+unbind C-b
+set -g prefix C-a
+bind C-a send-prefix
 
 # Yank to the Android clipboard when termux-api is installed
 if-shell 'command -v termux-clipboard-set' \
