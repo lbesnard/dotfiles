@@ -99,6 +99,25 @@ lazygit, gh, ...) with `pkg`; packages missing from the Termux repo are skipped 
 * Optional: `pkg i termux-api` (+ the Termux:API app) so copy-mode `y` reaches the Android clipboard;
   `pkg i termux-services` then `sv-enable ssh-agent` / `sv-enable sshd` to run them as services.
 
+#### darktable and digiKam on Termux
+
+Neither is a Termux package (Termux is bionic, the apps are glibc), so [`termux-photo-apps.sh`](termux-photo-apps.sh)
+installs them in a Debian 13 proot (`proot-distro`) and shows them through [Termux:X11](https://github.com/termux/termux-x11).
+aarch64 only. Install the **Termux:X11 app** first (`termux-x11-*-release.apk`, tag `nightly`), then:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lbesnard/dotfiles/main/termux-photo-apps.sh | sh
+```
+
+Then run `darktable-x11` or `digikam-x11` from a Termux shell (`debian-x11` gives a shell in the guest).
+
+* darktable is the official aarch64 AppImage, unpacked once with `--appimage-extract` because proot has no FUSE
+  (`DARKTABLE_FROM=apt` uses Debian's older package instead). digiKam only ships an x86_64 AppImage, so it comes from apt.
+* Photos: run `termux-setup-storage` once; Android shared storage is `/sdcard` in the guest. Keep the library
+  databases in the guest (`/root`), SQLite is slow on `/sdcard`.
+* Rendering is on the CPU (no GPU in proot, OpenCL off): fine for browsing and light edits, slow on large RAWs.
+* `WITH_DARKTABLE=0` / `WITH_DIGIKAM=0` skip one app. Re-running updates the guest packages and re-downloads darktable.
+
 ## Secrets
 
 This repo is public, but credentials live in it **encrypted** with [age](https://age-encryption.org).
