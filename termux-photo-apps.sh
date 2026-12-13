@@ -44,7 +44,8 @@ pkg update -y
 pkg install -y x11-repo
 pkg install -y proot-distro termux-x11-nightly procps
 
-if [ -d "$PREFIX/var/lib/proot-distro/installed-rootfs/$DISTRO" ]; then
+# Ask proot-distro itself: its storage layout changed between versions (5.x has named containers).
+if proot-distro login "$DISTRO" -- true >/dev/null 2>&1; then
     log "$DISTRO proot already installed"
 else
     log "Installing the $DISTRO proot (a few hundred MB)"
