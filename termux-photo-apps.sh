@@ -71,6 +71,15 @@ apt-get -y install --no-install-recommends \
     libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 \
     libxcb-xkb1 libsm6 libxrender1 libxi6 libgtk-3-0
 
+# Window manager: without one X apps open small, undecorated and cannot be resized or maximised.
+# openbox + a rule that maximises every window, so each app fills the Termux:X11 screen.
+apt-get -y install --no-install-recommends openbox
+mkdir -p /root/.config/openbox
+if [ ! -s /root/.config/openbox/rc.xml ]; then
+    sed '/<applications>/a <application name="*"><maximized>yes</maximized></application>' \
+        /etc/xdg/openbox/rc.xml > /root/.config/openbox/rc.xml
+fi
+
 if [ "$WITH_DARKTABLE" = 1 ]; then
     if [ "$DARKTABLE_FROM" = apt ]; then
         log "darktable from apt"
@@ -131,13 +140,14 @@ bind=""
 [ -d /storage/emulated/0 ] && bind="--bind /storage/emulated/0:/sdcard"
 
 [ $# -gt 0 ] || set -- bash
-# dbus/Qt refuse a world-writable XDG_RUNTIME_DIR (/tmp), so make a private one (0700) first.
+# dbus/Qt refuse a world-writable XDG_RUNTIME_DIR (/tmp), so make a private one (0700) first;
+# openbox (installed above) is started once per X session and maximises the windows.
 # The "dbus-daemon: Failed to set fd limit" warning is harmless in proot.
-exec proot-distro login "$DISTRO" --shared-tmp $bind -- \
-    sh -c 'mkdir -p -m 700 /tmp/runtime-root; exec "$@"' sh env \
+exec proot-distro login "$DISTRO" --shared-tmp $bind -- env \
     DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb \
     QT_X11_NO_MITSHM=1 LIBGL_ALWAYS_SOFTWARE=1 \
-    dbus-run-session -- "$@"
+    sh -c 'mkdir -p -m 700 "$XDG_RUNTIME_DIR"; pidof openbox >/dev/null || openbox >/dev/null 2>&1 &
+           exec dbus-run-session -- "$@"' sh "$@"
 EOF
 sed -i "s|@DISTRO@|$DISTRO|" "$BIN_DIR/debian-x11"
 
