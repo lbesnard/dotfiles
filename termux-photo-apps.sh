@@ -22,6 +22,10 @@
 #   DISTRO=debian            proot-distro alias to use
 #   DARKTABLE_FROM=appimage  or "apt" (older, but no AppImage tricks)
 #   WITH_DARKTABLE=1 WITH_DIGIKAM=1   set to 0 to skip one of them
+#   WITH_T3MUJIN=1           film emulation styles (t3mujinpack) for darktable; T3MUJIN_LAYOUT=flat|one-level
+#   FORCE_CONFIG=1           re-apply config/darktable/darktablerc.termux (otherwise applied once, old one kept as .bak)
+#   PHOTOS_DIR=/storage/XXXX-XXXX   what the launchers expose as /mnt/photos (default: first removable volume
+#                                   under /storage, else /storage/emulated/0/Pictures)
 
 set -eu
 
@@ -29,6 +33,10 @@ DISTRO="${DISTRO:-debian}"
 DARKTABLE_FROM="${DARKTABLE_FROM:-appimage}"
 WITH_DARKTABLE="${WITH_DARKTABLE:-1}"
 WITH_DIGIKAM="${WITH_DIGIKAM:-1}"
+WITH_T3MUJIN="${WITH_T3MUJIN:-1}"
+T3MUJIN_LAYOUT="${T3MUJIN_LAYOUT:-flat}"
+FORCE_CONFIG="${FORCE_CONFIG:-0}"
+DOTFILES_RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/lbesnard/dotfiles/main}"
 BIN_DIR="$HOME/.local/bin"   # not ~/bin: that one is a symlink into the dotfiles repo
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
@@ -37,6 +45,7 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 command -v pkg >/dev/null || die "pkg not found: this script is for Termux only"
 [ "$(uname -m)" = aarch64 ] || die "aarch64 only (this device reports $(uname -m))"
 case "$DARKTABLE_FROM" in appimage|apt) ;; *) die "DARKTABLE_FROM must be appimage or apt" ;; esac
+case "$T3MUJIN_LAYOUT" in flat|one-level) ;; *) die "T3MUJIN_LAYOUT must be flat or one-level" ;; esac
 
 # --- 1. Termux side ----------------------------------------------------------
 log "Installing proot-distro and the Termux:X11 server"
@@ -57,6 +66,8 @@ fi
 log "Installing packages inside $DISTRO"
 proot-distro login "$DISTRO" --shared-tmp -- env \
     WITH_DARKTABLE="$WITH_DARKTABLE" WITH_DIGIKAM="$WITH_DIGIKAM" DARKTABLE_FROM="$DARKTABLE_FROM" \
+    WITH_T3MUJIN="$WITH_T3MUJIN" T3MUJIN_LAYOUT="$T3MUJIN_LAYOUT" FORCE_CONFIG="$FORCE_CONFIG" \
+    DOTFILES_RAW_BASE="$DOTFILES_RAW_BASE" \
     bash -s <<'GUEST'
 set -eu
 export DEBIAN_FRONTEND=noninteractive
@@ -67,7 +78,7 @@ apt-get -y upgrade
 # Common runtime: curl for the download, GL/X11/Qt-xcb libs the AppImage expects from the host,
 # dbus (Qt/GTK apps want a session bus), fonts, and exiftool-friendly basics.
 apt-get -y install --no-install-recommends \
-    ca-certificates curl bash dbus dbus-x11 fonts-dejavu-core adwaita-icon-theme \
+    ca-certificates curl unzip bash dbus dbus-x11 fonts-dejavu-core adwaita-icon-theme \
     libgl1 libglx-mesa0 libgl1-mesa-dri libegl1 libxkbcommon-x11-0 libxcb-cursor0 \
     libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-xinerama0 \
     libxcb-xkb1 libsm6 libxrender1 libxi6 libgtk-3-0
@@ -112,6 +123,51 @@ if [ "$WITH_DARKTABLE" = 1 ]; then
     fi
 fi
 
+if [ "$WITH_DARKTABLE" = 1 ]; then
+    mkdir -p /mnt/photos   # the launchers bind your photo drive here
+
+    # t3mujinpack film emulations. darktable imports every .dtstyle found in its shared
+    # styles/ folder at startup (skipping names it already has), so no GUI import is needed.
+    if [ "$WITH_T3MUJIN" = 1 ]; then
+        if [ -d /opt/darktable/usr/share/darktable ]; then
+            styles=/opt/darktable/usr/share/darktable/styles
+        else
+            styles=/usr/share/darktable/styles
+        fi
+        log "t3mujinpack styles ($T3MUJIN_LAYOUT) -> $styles"
+        zipurl=$(curl -fsSL https://api.github.com/repos/t3mujinpack/t3mujinpack/releases/latest \
+            | grep -o "https://[^\"]*_${T3MUJIN_LAYOUT}\.zip" | head -n1)
+        if [ -n "$zipurl" ]; then
+            echo "  $zipurl"
+            tmp=$(mktemp -d)
+            curl -fsSL -o "$tmp/t3.zip" "$zipurl"
+            mkdir -p "$styles"
+            rm -f "$styles"/t3mujin*.dtstyle
+            unzip -q -j -o "$tmp/t3.zip" '*.dtstyle' -d "$styles"
+            rm -rf "$tmp"
+            echo "  $(ls "$styles" | grep -c '^t3mujin') styles installed"
+        else
+            echo "  could not find the t3mujinpack release zip; skipping" >&2
+        fi
+    fi
+
+    # darktablerc from the dotfiles repo (config/darktable/darktablerc.termux): applied once,
+    # because darktable rewrites the file on exit and would lose later changes to a re-copy.
+    cfg=/root/.config/darktable
+    marker="$cfg/.dotfiles-config-applied"
+    if [ "$FORCE_CONFIG" = 1 ] || [ ! -e "$marker" ]; then
+        log "darktable config (darktablerc.termux)"
+        mkdir -p "$cfg"
+        if curl -fsSL -o /tmp/darktablerc.termux "$DOTFILES_RAW_BASE/config/darktable/darktablerc.termux"; then
+            [ -e "$cfg/darktablerc" ] && cp "$cfg/darktablerc" "$cfg/darktablerc.bak"
+            mv /tmp/darktablerc.termux "$cfg/darktablerc"
+            touch "$marker"
+        else
+            echo "  could not download darktablerc.termux; keeping the current config" >&2
+        fi
+    fi
+fi
+
 if [ "$WITH_DIGIKAM" = 1 ]; then
     log "digiKam from apt (large: pulls KDE libraries)"
     apt-get -y install digikam
@@ -137,14 +193,26 @@ am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1 
 
 # Android shared storage (Pictures, DCIM...) appears as /sdcard in the guest.
 # Run termux-setup-storage once if it is empty.
-bind=""
-[ -d /storage/emulated/0 ] && bind="--bind /storage/emulated/0:/sdcard"
+sd=/storage/emulated/0
+[ -d "$sd" ] || sd=$HOME
+
+# Photo drive -> /mnt/photos (darktable's import dialog starts there). PHOTOS_DIR wins; else the first
+# removable volume under /storage (SD card / USB stick: /storage/XXXX-XXXX); else the Pictures folder.
+photos="${PHOTOS_DIR:-}"
+if [ -z "$photos" ]; then
+    for d in /storage/*-*; do
+        [ -d "$d" ] && [ -r "$d" ] && { photos=$d; break; }
+    done
+fi
+[ -n "$photos" ] || photos=$sd/Pictures
+[ -d "$photos" ] || photos=$sd
+echo "photos: $photos -> /mnt/photos" >&2
 
 [ $# -gt 0 ] || set -- bash
 # dbus/Qt refuse a world-writable XDG_RUNTIME_DIR (/tmp), so make a private one (0700) first;
 # openbox (installed above) is started once per X session and maximises the windows.
 # The "dbus-daemon: Failed to set fd limit" warning is harmless in proot.
-exec proot-distro login "$DISTRO" --shared-tmp $bind -- env \
+exec proot-distro login "$DISTRO" --shared-tmp --bind "$sd:/sdcard" --bind "$photos:/mnt/photos" -- env \
     DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb \
     QT_X11_NO_MITSHM=1 LIBGL_ALWAYS_SOFTWARE=1 \
     sh -c 'mkdir -p -m 700 "$XDG_RUNTIME_DIR"; pidof openbox >/dev/null || openbox >/dev/null 2>&1 &
@@ -169,7 +237,9 @@ log "Done."
 cat <<EOF
 1. Install the Termux:X11 app (the display) if you have not:
    https://github.com/termux/termux-x11/releases  -> termux-x11-*-release.apk (tag: nightly)
-2. Optional, to reach your photos: run  termux-setup-storage  (they show up as /sdcard in the guest)
+2. Photos: run  termux-setup-storage  once. A USB stick / SD card (/storage/XXXX-XXXX, exFAT or FAT32)
+   is bound to /mnt/photos, where darktable's import dialog starts; internal storage is /sdcard.
+   Another folder:  PHOTOS_DIR=/some/path darktable-x11
 3. Start:  darktable-x11   or   digikam-x11     (a shell inside Debian:  debian-x11)
 
 It is software-rendered (no GPU in proot), so expect darktable/digiKam to be slow on big RAW files.

@@ -113,8 +113,14 @@ Then run `darktable-x11` or `digikam-x11` from a Termux shell (`debian-x11` give
 
 * darktable is the official aarch64 AppImage, unpacked once with `--appimage-extract` because proot has no FUSE
   (`DARKTABLE_FROM=apt` uses Debian's older package instead). digiKam only ships an x86_64 AppImage, so it comes from apt.
-* Photos: run `termux-setup-storage` once; Android shared storage is `/sdcard` in the guest. Keep the library
-  databases in the guest (`/root`), SQLite is slow on `/sdcard`.
+* [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) film emulations (51 styles) are copied into darktable's shared
+  `styles/` folder, which darktable imports at startup (`WITH_T3MUJIN=0` to skip, `T3MUJIN_LAYOUT=one-level` for grouped names).
+* darktable's config comes from [`config/darktable/darktablerc.termux`](config/darktable/darktablerc.termux), the laptop's
+  `darktablerc` minus machine-specific keys (lua, collections, paths, window geometry), with the import dialog set to
+  `/mnt/photos`. It is applied once (the old file is kept as `darktablerc.bak`); `FORCE_CONFIG=1` re-applies it.
+* Photos: run `termux-setup-storage` once; Android shared storage is `/sdcard` in the guest. A USB stick or SD card
+  (`/storage/XXXX-XXXX`, exFAT or FAT32; Android does not mount NTFS or ext4) is bound to `/mnt/photos` by the launchers;
+  `PHOTOS_DIR=/some/path darktable-x11` overrides it. Keep the library databases in the guest (`/root`), SQLite is slow on `/sdcard`.
 * Rendering is on the CPU (no GPU in proot, OpenCL off): fine for browsing and light edits, slow on large RAWs.
 * `WITH_DARKTABLE=0` / `WITH_DIGIKAM=0` skip one app. Re-running updates the guest packages and re-downloads darktable.
 
