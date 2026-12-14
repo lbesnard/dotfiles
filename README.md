@@ -120,7 +120,8 @@ Then run `darktable-x11` or `digikam-x11` from a Termux shell (`debian-x11` give
   `/mnt/photos`. It is applied once (the old file is kept as `darktablerc.bak`); `FORCE_CONFIG=1` re-applies it.
 * Photos: run `termux-setup-storage` once; Android shared storage is `/sdcard` in the guest. A USB stick or SD card
   (`/storage/XXXX-XXXX`, exFAT or FAT32; Android does not mount NTFS or ext4) is bound to `/mnt/photos` by the launchers;
-  `PHOTOS_DIR=/some/path darktable-x11` overrides it. Keep the library databases in the guest (`/root`), SQLite is slow on `/sdcard`.
+  every removable volume is also bound as `/mnt/drive1`..`/mnt/drive4` (the launcher prints which is which);
+  `PHOTOS_DIR=/some/path darktable-x11` overrides `/mnt/photos`. Keep the library databases in the guest (`/root`), SQLite is slow on `/sdcard`.
 * Rendering is on the CPU (no GPU in proot, OpenCL off): fine for browsing and light edits, slow on large RAWs.
 * `WITH_DARKTABLE=0` / `WITH_DIGIKAM=0` skip one app. Re-running updates the guest packages and re-downloads darktable.
 

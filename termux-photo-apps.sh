@@ -124,7 +124,7 @@ if [ "$WITH_DARKTABLE" = 1 ]; then
 fi
 
 if [ "$WITH_DARKTABLE" = 1 ]; then
-    mkdir -p /mnt/photos   # the launchers bind your photo drive here
+    mkdir -p /mnt/photos /mnt/drive1 /mnt/drive2 /mnt/drive3 /mnt/drive4   # mount points the launchers bind drives to
 
     # t3mujinpack film emulations. darktable imports every .dtstyle found in its shared
     # styles/ folder at startup (skipping names it already has), so no GUI import is needed.
@@ -200,21 +200,30 @@ sd=$HOME/storage/shared                       # made by termux-setup-storage
 # Photo drive -> /mnt/photos (darktable's import dialog starts there). PHOTOS_DIR wins; else the first
 # removable volume under /storage (SD card / USB stick: /storage/XXXX-XXXX); else the Pictures folder.
 photos="${PHOTOS_DIR:-}"
-if [ -z "$photos" ]; then
-    # /storage itself is not listable from Termux (ls gives "Permission denied"), so a glob finds
-    # nothing. df still shows the mounted volumes, e.g. /storage/6165-6164.
-    photos=$(df 2>/dev/null | awk '{print $NF}' | grep -E '^/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$' | head -n1)
-fi
+# /storage itself is not listable from Termux (ls gives "Permission denied"), so a glob finds
+# nothing. df still shows the mounted volumes, e.g. /storage/6165-6164.
+vols=$(df 2>/dev/null | awk '{print $NF}' | grep -E '^/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$')
+[ -n "$photos" ] || photos=$(echo "$vols" | head -n1)
 [ -n "$photos" ] || photos=$sd/Pictures
 [ -d "$photos" ] || photos=$sd
 echo "photos: $photos -> /mnt/photos" >&2
+
+# Every removable volume is also bound as /mnt/drive1..4, so a second card is visible too.
+binds="--bind $sd:/sdcard --bind $photos:/mnt/photos"
+n=0
+for v in $vols; do
+    n=$((n + 1))
+    [ "$n" -le 4 ] || break
+    binds="$binds --bind $v:/mnt/drive$n"
+    echo "drive$n: $v -> /mnt/drive$n" >&2
+done
 ls "$photos" >/dev/null 2>&1 || echo "warning: cannot read $photos from Termux (storage permission?)" >&2
 
 [ $# -gt 0 ] || set -- bash
 # dbus/Qt refuse a world-writable XDG_RUNTIME_DIR (/tmp), so make a private one (0700) first;
 # openbox (installed above) is started once per X session and maximises the windows.
 # The "dbus-daemon: Failed to set fd limit" warning is harmless in proot.
-exec proot-distro login "$DISTRO" --shared-tmp --bind "$sd:/sdcard" --bind "$photos:/mnt/photos" -- env \
+exec proot-distro login "$DISTRO" --shared-tmp $binds -- env \
     DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb \
     QT_X11_NO_MITSHM=1 LIBGL_ALWAYS_SOFTWARE=1 \
     sh -c 'mkdir -p -m 700 "$XDG_RUNTIME_DIR"; pidof openbox >/dev/null || openbox >/dev/null 2>&1 &
@@ -240,7 +249,8 @@ cat <<EOF
 1. Install the Termux:X11 app (the display) if you have not:
    https://github.com/termux/termux-x11/releases  -> termux-x11-*-release.apk (tag: nightly)
 2. Photos: run  termux-setup-storage  once. A USB stick / SD card (/storage/XXXX-XXXX, exFAT or FAT32)
-   is bound to /mnt/photos, where darktable's import dialog starts; internal storage is /sdcard.
+   is bound to /mnt/photos, where darktable's import dialog starts (and every drive to /mnt/drive1..4);
+   internal storage is /sdcard.
    Another folder:  PHOTOS_DIR=/some/path darktable-x11
 3. Start:  darktable-x11   or   digikam-x11     (a shell inside Debian:  debian-x11)
 
