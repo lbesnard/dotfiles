@@ -193,20 +193,22 @@ am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1 
 
 # Android shared storage (Pictures, DCIM...) appears as /sdcard in the guest.
 # Run termux-setup-storage once if it is empty.
-sd=/storage/emulated/0
+sd=$HOME/storage/shared                       # made by termux-setup-storage
+[ -d "$sd" ] || sd=/storage/emulated/0
 [ -d "$sd" ] || sd=$HOME
 
 # Photo drive -> /mnt/photos (darktable's import dialog starts there). PHOTOS_DIR wins; else the first
 # removable volume under /storage (SD card / USB stick: /storage/XXXX-XXXX); else the Pictures folder.
 photos="${PHOTOS_DIR:-}"
 if [ -z "$photos" ]; then
-    for d in /storage/*-*; do
-        [ -d "$d" ] && [ -r "$d" ] && { photos=$d; break; }
-    done
+    # /storage itself is not listable from Termux (ls gives "Permission denied"), so a glob finds
+    # nothing. df still shows the mounted volumes, e.g. /storage/6165-6164.
+    photos=$(df 2>/dev/null | awk '{print $NF}' | grep -E '^/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$' | head -n1)
 fi
 [ -n "$photos" ] || photos=$sd/Pictures
 [ -d "$photos" ] || photos=$sd
 echo "photos: $photos -> /mnt/photos" >&2
+ls "$photos" >/dev/null 2>&1 || echo "warning: cannot read $photos from Termux (storage permission?)" >&2
 
 [ $# -gt 0 ] || set -- bash
 # dbus/Qt refuse a world-writable XDG_RUNTIME_DIR (/tmp), so make a private one (0700) first;
