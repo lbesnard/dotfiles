@@ -113,8 +113,10 @@ Then run `darktable-x11` or `digikam-x11` from a Termux shell (`debian-x11` give
 
 * darktable is the official aarch64 AppImage, unpacked once with `--appimage-extract` because proot has no FUSE
   (`DARKTABLE_FROM=apt` uses Debian's older package instead). digiKam only ships an x86_64 AppImage, so it comes from apt.
-* [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) film emulations (51 styles) are copied into darktable's shared
-  `styles/` folder, which darktable imports at startup (`WITH_T3MUJIN=0` to skip, `T3MUJIN_LAYOUT=one-level` for grouped names).
+* [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) film emulations are copied into darktable's shared
+  `styles/` folder, which darktable imports at startup (`WITH_T3MUJIN=0` to skip). They come from the repo's `master`, not the
+  v0.6.0 release, whose black-and-white styles render solid black ([issue #50](https://github.com/t3mujinpack/t3mujinpack/issues/50)).
+  Re-running the script also deletes the old flat-named styles from darktable's database (quit darktable first).
 * darktable's config comes from [`config/darktable/darktablerc.termux`](config/darktable/darktablerc.termux), the laptop's
   `darktablerc` minus machine-specific keys (lua, collections, paths, window geometry), with the import dialog set to
   `/mnt/photos`. It is applied once (the old file is kept as `darktablerc.bak`); `FORCE_CONFIG=1` re-applies it.

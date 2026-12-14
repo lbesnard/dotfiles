@@ -22,7 +22,7 @@
 #   DISTRO=debian            proot-distro alias to use
 #   DARKTABLE_FROM=appimage  or "apt" (older, but no AppImage tricks)
 #   WITH_DARKTABLE=1 WITH_DIGIKAM=1   set to 0 to skip one of them
-#   WITH_T3MUJIN=1           film emulation styles (t3mujinpack) for darktable; T3MUJIN_LAYOUT=flat|one-level
+#   WITH_T3MUJIN=1           film emulation styles (t3mujinpack, from its master branch) for darktable
 #   FORCE_CONFIG=1           re-apply config/darktable/darktablerc.termux (otherwise applied once, old one kept as .bak)
 #   PHOTOS_DIR=/storage/XXXX-XXXX   what the launchers expose as /mnt/photos (default: first removable volume
 #                                   under /storage, else /storage/emulated/0/Pictures)
@@ -34,7 +34,7 @@ DARKTABLE_FROM="${DARKTABLE_FROM:-appimage}"
 WITH_DARKTABLE="${WITH_DARKTABLE:-1}"
 WITH_DIGIKAM="${WITH_DIGIKAM:-1}"
 WITH_T3MUJIN="${WITH_T3MUJIN:-1}"
-T3MUJIN_LAYOUT="${T3MUJIN_LAYOUT:-flat}"
+T3MUJIN_REF="${T3MUJIN_REF:-master}"
 FORCE_CONFIG="${FORCE_CONFIG:-0}"
 DOTFILES_RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/lbesnard/dotfiles/main}"
 BIN_DIR="$HOME/.local/bin"   # not ~/bin: that one is a symlink into the dotfiles repo
@@ -45,7 +45,6 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 command -v pkg >/dev/null || die "pkg not found: this script is for Termux only"
 [ "$(uname -m)" = aarch64 ] || die "aarch64 only (this device reports $(uname -m))"
 case "$DARKTABLE_FROM" in appimage|apt) ;; *) die "DARKTABLE_FROM must be appimage or apt" ;; esac
-case "$T3MUJIN_LAYOUT" in flat|one-level) ;; *) die "T3MUJIN_LAYOUT must be flat or one-level" ;; esac
 
 # --- 1. Termux side ----------------------------------------------------------
 log "Installing proot-distro and the Termux:X11 server"
@@ -66,7 +65,7 @@ fi
 log "Installing packages inside $DISTRO"
 proot-distro login "$DISTRO" --shared-tmp -- env \
     WITH_DARKTABLE="$WITH_DARKTABLE" WITH_DIGIKAM="$WITH_DIGIKAM" DARKTABLE_FROM="$DARKTABLE_FROM" \
-    WITH_T3MUJIN="$WITH_T3MUJIN" T3MUJIN_LAYOUT="$T3MUJIN_LAYOUT" FORCE_CONFIG="$FORCE_CONFIG" \
+    WITH_T3MUJIN="$WITH_T3MUJIN" T3MUJIN_REF="$T3MUJIN_REF" FORCE_CONFIG="$FORCE_CONFIG" \
     DOTFILES_RAW_BASE="$DOTFILES_RAW_BASE" \
     bash -s <<'GUEST'
 set -eu
@@ -126,28 +125,45 @@ fi
 if [ "$WITH_DARKTABLE" = 1 ]; then
     mkdir -p /mnt/photos /mnt/drive1 /mnt/drive2 /mnt/drive3 /mnt/drive4   # mount points the launchers bind drives to
 
-    # t3mujinpack film emulations. darktable imports every .dtstyle found in its shared
-    # styles/ folder at startup (skipping names it already has), so no GUI import is needed.
+    # t3mujinpack film emulations, from the repo's default branch and NOT the v0.6.0 release: the release's
+    # black-and-white styles use the deprecated channelmixer module and render solid black in darktable 4.4+
+    # (t3mujinpack issue #50). The repo files use channelmixerrgb and hierarchical names
+    # ("t3mujinpack - Black and White|Ilford HP5 Plus 400"). darktable imports every .dtstyle found in its
+    # shared styles/ folder at startup, skipping names it already has, so no GUI import is needed.
     if [ "$WITH_T3MUJIN" = 1 ]; then
         if [ -d /opt/darktable/usr/share/darktable ]; then
             styles=/opt/darktable/usr/share/darktable/styles
         else
             styles=/usr/share/darktable/styles
         fi
-        log "t3mujinpack styles ($T3MUJIN_LAYOUT) -> $styles"
-        zipurl=$(curl -fsSL https://api.github.com/repos/t3mujinpack/t3mujinpack/releases/latest \
-            | grep -o "https://[^\"]*_${T3MUJIN_LAYOUT}\.zip" | head -n1)
-        if [ -n "$zipurl" ]; then
-            echo "  $zipurl"
-            tmp=$(mktemp -d)
-            curl -fsSL -o "$tmp/t3.zip" "$zipurl"
-            mkdir -p "$styles"
+        log "t3mujinpack styles ($T3MUJIN_REF branch) -> $styles"
+        tmp=$(mktemp -d)
+        if curl -fsSL -o "$tmp/t3.tgz" "https://codeload.github.com/t3mujinpack/t3mujinpack/tar.gz/refs/heads/$T3MUJIN_REF"; then
+            mkdir -p "$tmp/src" "$styles"
+            tar -xzf "$tmp/t3.tgz" -C "$tmp/src" --strip-components=1
             rm -f "$styles"/t3mujin*.dtstyle
-            unzip -q -j -o "$tmp/t3.zip" '*.dtstyle' -d "$styles"
-            rm -rf "$tmp"
+            find "$tmp/src" -maxdepth 1 -name 't3mujinpack*.dtstyle' -exec cp -t "$styles" {} +
             echo "  $(ls "$styles" | grep -c '^t3mujin') styles installed"
         else
-            echo "  could not find the t3mujinpack release zip; skipping" >&2
+            echo "  could not download the t3mujinpack repo; skipping" >&2
+        fi
+        rm -rf "$tmp"
+
+        # Styles already imported from the old v0.6.0 release have flat names ("... - Black and White - X")
+        # and are still black. darktable never overwrites an existing name, so delete them from its database
+        # (quit darktable first). The fixed styles have '|' in their names and are not touched.
+        db=/root/.config/darktable/data.db
+        if [ -s "$db" ]; then
+            apt-get -y install --no-install-recommends sqlite3 >/dev/null
+            old=$(sqlite3 "$db" "select count(*) from styles where name like 't3mujinpack - %' and name not like '%|%'" 2>/dev/null || echo "?")
+            if [ "$old" != 0 ] && [ "$old" != "?" ]; then
+                log "removing $old old t3mujinpack styles from darktable's database (backup: data.db.bak-t3mujin)"
+                [ -e "$db.bak-t3mujin" ] || cp "$db" "$db.bak-t3mujin"
+                sqlite3 "$db" "delete from style_items where styleid in (select id from styles where name like 't3mujinpack - %' and name not like '%|%'); delete from styles where name like 't3mujinpack - %' and name not like '%|%';" \
+                    || echo "  could not edit the database (is darktable still running?); quit it and re-run" >&2
+            elif [ "$old" = "?" ]; then
+                echo "  could not read the database (is darktable still running?); quit it and re-run" >&2
+            fi
         fi
     fi
 
