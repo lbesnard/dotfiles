@@ -1,0 +1,16 @@
+# Desktop entries for apps installed by hand on Linux Mint (AppImages in ~/bin etc.).
+# Only applied on Mint by ./install. On NixOS these apps come from the Nix config, which
+# provides its own .desktop files; linking these would shadow them.
+- link:
+    ~/.local/share/applications/joplin.desktop:
+      { create: true, force: true, path: desktop/joplin.desktop }
+    ~/.local/share/applications/nextcloud.desktop:
+      { create: true, force: true, path: desktop/nextcloud.desktop }
+    ~/.local/share/applications/shotcut.desktop:
+      { create: true, force: true, path: desktop/shotcut.desktop }
+    ~/.local/share/applications/balena.desktop:
+      { create: true, force: true, path: desktop/balena.desktop }
+    ~/.local/share/applications/darktable.desktop:
+      { create: true, force: true, path: desktop/darktable.desktop }
+    ~/.local/share/applications/digikam.desktop:
+      { create: true, force: true, path: desktop/digikam.desktop }

@@ -68,6 +68,8 @@ cd ~/github_repo/dotfiles
 
 Re-run `./install` after adding a link to `install.conf.yaml`.
 
+Links that only apply to one OS live in `install.<os>.conf.yaml`, which `./install` applies after the main config. Currently `install.mint.conf.yaml` (`.desktop` entries for hand-installed apps), applied only when `/etc/os-release` says `ID=linuxmint`. On NixOS those apps come from the Nix config, and linking these entries would shadow them.
+
 ### Termux (Android)
 
 First sync the Termux packages (a partial upgrade leaves `curl`/`git` broken with `cannot locate symbol "SSL_set_quic_tls_early_data_enabled"`):

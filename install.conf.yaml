@@ -53,18 +53,6 @@
     ~/.gitconfig: { create: true, force: true, path: gitconfig }
     ~/.gitignore: { force: true, path: gitignore, create: true }
     ~/.initsys.sh: { create: true, force: true, path: initsys.sh }
-    ~/.local/share/applications/joplin.desktop:
-      { create: true, force: true, path: desktop/joplin.desktop }
-    ~/.local/share/applications/nextcloud.desktop:
-      { create: true, force: true, path: desktop/nextcloud.desktop }
-    ~/.local/share/applications/shotcut.desktop:
-      { create: true, force: true, path: desktop/shotcut.desktop }
-    ~/.local/share/applications/balena.desktop:
-      { create: true, force: true, path: desktop/balena.desktop }
-    ~/.local/share/applications/darktable.desktop:
-      { create: true, force: true, path: desktop/darktable.desktop }
-    ~/.local/share/applications/digikam.desktop:
-      { create: true, force: true, path: desktop/digikam.desktop }
     ~/.myclirc: { create: true, force: true, path: myclirc }
     # ~/.p10k.zsh: { force: true, path: zsh/p10k.zsh }
     ~/.psqlrc: { force: true, path: psqlrc, create: true }

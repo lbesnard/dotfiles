@@ -61,6 +61,14 @@ migrate_appdir joplin-desktop
 dotbot_rc=0
 "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c "${CONFIG}" "${@}" || dotbot_rc=$?
 
+# --- per-OS links ---------------------------------------------------------------
+# install.<os>.conf.yaml holds links that only make sense on one OS. Currently only Linux Mint
+# (hand-installed apps' .desktop files); NixOS and servers skip it.
+OS_ID="$(. /etc/os-release 2>/dev/null && echo "${ID:-}")"
+if [ "$OS_ID" = "linuxmint" ] && [ -f "${BASEDIR}/install.mint.conf.yaml" ]; then
+  "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c "install.mint.conf.yaml" "${@}" || dotbot_rc=$?
+fi
+
 # --- secrets (age) -----------------------------------------------------------
 # With the age key (~/.config/age/key.txt): decrypt *.age and link the secret files.
 # Without it: public dotfiles only, with a warning. Never fails the install.
