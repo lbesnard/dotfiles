@@ -9,12 +9,18 @@
 # Content lands in $DT_STORE_DIR (default ~/.local/share/darktable-store). Nothing is
 # activated automatically: styles/presets are imported from darktable's UI, themes are
 # linked into ~/.config/darktable/themes, LUTs are picked via the lut3d module's folder.
+#
+# Styles: 'sync' also builds $DT_IMPORT_DIR (default ~/darktable-styles-import), a flat,
+# visible folder with every store .dtstyle so one Ctrl+A imports them all. Each copy's
+# style name is prefixed "<pack>|", which darktable shows as a collapsible group (tree
+# view) and which avoids name clashes between packs. Store originals are never modified.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 pins="${DT_STORE_PINS:-$here/../config/darktable/store.pins}"
 dest="${DT_STORE_DIR:-$HOME/.local/share/darktable-store}"
 cfg="${DT_CONFIG_DIR:-$HOME/.config/darktable}"
+import_dir="${DT_IMPORT_DIR:-$HOME/darktable-styles-import}"
 
 # sparse-checkout patterns (gitignore syntax; later lines win): functional files only,
 # no preview images / sample RAWs / Windows leftovers.
@@ -39,6 +45,26 @@ sync_one() {
   patterns "$name" > "$dir/.git/info/sparse-checkout"
   git -C "$dir" fetch -q --depth 1 --filter=blob:none origin "$rev"
   git -C "$dir" checkout -q --force FETCH_HEAD
+}
+
+# Flat copy of every store style with the name rewritten to "<pack>|<name>".
+# t3mujinpack is left out: its names already carry a "t3mujinpack - ...|..." group.
+build_style_import() {
+  command -v perl >/dev/null || { echo "perl missing, skipping style import folder" >&2; return 0; }
+  # only ever wipe a folder this script created
+  if [ -d "$import_dir" ] && [ ! -e "$import_dir/.darktable-store-sync" ]; then
+    echo "refusing to reuse $import_dir (not created by this script); set DT_IMPORT_DIR" >&2
+    return 1
+  fi
+  rm -rf "$import_dir"; mkdir -p "$import_dir"; touch "$import_dir/.darktable-store-sync"
+  local pack f n=0
+  for f in "$dest"/store/styles/*/styles/*.dtstyle; do
+    [ -e "$f" ] || continue
+    pack=$(basename "$(dirname "$(dirname "$f")")")
+    perl -0pe 's|(<info>\s*<name>)|${1}'"$pack"'\||' "$f" > "$import_dir/${pack}__$(basename "$f")"
+    n=$((n+1))
+  done
+  echo "==> $n styles written to $import_dir (names prefixed with their pack)"
 }
 
 link_themes() {
@@ -70,6 +96,7 @@ case "${1:-sync}" in
   sync)
     while read -r name url rev; do sync_one "$name" "$url" "$rev"; done < <(read_pins)
     link_themes
+    build_style_import
     echo
     echo "Done. Content in $dest"
     echo "Run  darktable-store-sync howto  to see how to use it in darktable."
@@ -83,13 +110,18 @@ THEMES (restart darktable)
   Restart darktable, then: preferences (gear icon) > general > theme. Pick one.
 
 STYLES (no restart)  one-click looks across many modules
+  'sync' builds one flat folder with every store style:  $import_dir
+  Each style is renamed "<pack>|<name>", so darktable groups them by pack.
   1. lighttable > right panel > "styles" module > import
-  2. In the file dialog press Ctrl+L and type the folder (it is hidden under .local):
-       $dest/store/styles/<pack>/styles/
-     then select the .dtstyle files you want.
-  3. Apply: select photos, double-click a style in the list.
-  Skip t3mujinpack if it is already in your library (importing again duplicates it);
-  its files are in $dest/t3mujinpack/.
+  2. In the dialog go to $import_dir (type the full path after Ctrl+L,
+     '~' is not expanded), press Ctrl+A, import. All ~380 are added at once.
+  3. Switch the styles list to tree view to see one collapsible group per pack.
+  4. Apply: select photos, double-click a style.
+  Import only some packs? Select just those files (names start with the pack name).
+  t3mujinpack is NOT in that folder (already imported, names are pre-grouped); its
+  files are in $dest/t3mujinpack/. Re-running sync rebuilds the folder.
+  To remove imported styles later, delete them from the styles module (the group
+  prefix makes a whole pack easy to find).
 
 PRESETS (no restart)  settings for ONE module
   1. darkroom > in the module, click the presets icon (hamburger) in its header > import
