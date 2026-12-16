@@ -1,0 +1,3 @@
+# name  url  commit   (managed by bin/darktable-store-sync; bump with --update)
+store        https://github.com/martinus-523/darktable-store-data  1145308b8d86c7b727783f6551c6edb12eeafdfd
+t3mujinpack  https://github.com/t3mujinpack/t3mujinpack            0b421f3e25209ed78253d1724a29cc6255c5e7fe
