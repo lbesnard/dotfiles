@@ -10,6 +10,11 @@
 # activated automatically: styles/presets are imported from darktable's UI, themes are
 # linked into ~/.config/darktable/themes, LUTs are picked via the lut3d module's folder.
 #
+# Lua: the official darktable-org/lua-scripts repo (pinned) is installed into
+# ~/.config/darktable/lua (lib, contrib, official, tools, ...; lua/user is left alone) and
+# 'require "tools/script_manager"' is added to luarc. Enable scripts in darktable's
+# script_manager module. Set DT_NO_LUA=1 to skip.
+#
 # Styles: 'sync' also builds $DT_IMPORT_DIR (default ~/darktable-styles-import), a flat,
 # visible folder with every store .dtstyle so one Ctrl+A imports them all. Each copy's
 # style name is prefixed "<pack>|", which darktable shows as a collapsible group (tree
@@ -109,6 +114,20 @@ build_style_import() {
   fi
 }
 
+# Install the official lua-scripts into the darktable config dir, then make sure luarc loads
+# script_manager. Only the repo's own top-level dirs are replaced; lua/user is never touched.
+install_lua() {
+  local src="$dest/lua-scripts" d
+  [ -z "${DT_NO_LUA:-}" ] && [ -d "$src" ] || return 0
+  mkdir -p "$cfg/lua"
+  for d in lib contrib official tools data examples locale; do
+    [ -d "$src/$d" ] && rsync -a --delete "$src/$d/" "$cfg/lua/$d/"
+  done
+  touch "$cfg/luarc"
+  grep -qxF 'require "tools/script_manager"' "$cfg/luarc" || echo 'require "tools/script_manager"' >> "$cfg/luarc"
+  echo "==> lua-scripts installed in $cfg/lua (enable scripts via script_manager)"
+}
+
 link_themes() {
   mkdir -p "$cfg/themes"
   # drop stale links we created earlier, then relink
@@ -138,6 +157,7 @@ case "${1:-sync}" in
   sync)
     while read -r name url rev; do sync_one "$name" "$url" "$rev"; done < <(read_pins)
     link_themes
+    install_lua
     build_style_import
     echo
     echo "Done. Content in $dest"
@@ -176,9 +196,12 @@ LUTS (no restart)
   2. darkroom > "lut 3D" module > choose a LUT from the file selector.
 
 LUA SCRIPTS (restart; optional)
-  1. $(basename "$0") lua <slug>          e.g. ayeda-ok-enfuse-as
-  2. add  require "user/<filename-without-.lua>"  to $cfg/luarc
-  3. restart darktable. Lua must be enabled in preferences > lua options.
+  'sync' installs the official lua-scripts into $cfg/lua and loads script_manager.
+  1. Restart darktable. In the lighttable's left panel open "scripts" (script_manager).
+  2. Pick a category (contrib, official, ...) and switch scripts on/off there.
+  Extra single scripts from the store (not in the official repo):
+     $(basename "$0") lua <slug>          e.g. ayeda-ok-enfuse-as
+     then add  require "user/<filename-without-.lua>"  to $cfg/luarc and restart.
 
 CAMERA PROFILES: not needed unless you dislike your camera's default colours.
   Browse $dest/store/camera-profiles/ for your body if you do.
