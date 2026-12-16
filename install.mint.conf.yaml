@@ -1,0 +1,25 @@
+# Links that only apply on Linux Mint (applied by ./install after install.conf.yaml):
+#  - the i3/X11 setup (NixOS runs Hyprland on Wayland; Home Manager also owns ~/.config/rofi there)
+#  - .desktop entries for hand-installed apps; on NixOS the Nix config provides its own,
+#    and linking these would shadow them.
+- link:
+    ~/.config/terminator:
+      { create: true, force: true, path: config/terminator/ }
+    ~/.config/i3: { create: true, force: true, path: config/i3/ }
+    ~/.config/autorandr: { create: true, force: true, path: config/autorandr/ }
+    ~/.config/i3blocks: { create: true, force: true, path: config/i3blocks/ }
+    ~/.config/rofi: { create: true, force: true, path: config/rofi/ }
+    ~/.screenlayout: { create: true, force: true, path: screenlayout }
+    ~/.xsessionrc: { force: true, path: xsessionrc }
+    ~/.local/share/applications/joplin.desktop:
+      { create: true, force: true, path: desktop/joplin.desktop }
+    ~/.local/share/applications/nextcloud.desktop:
+      { create: true, force: true, path: desktop/nextcloud.desktop }
+    ~/.local/share/applications/shotcut.desktop:
+      { create: true, force: true, path: desktop/shotcut.desktop }
+    ~/.local/share/applications/balena.desktop:
+      { create: true, force: true, path: desktop/balena.desktop }
+    ~/.local/share/applications/darktable.desktop:
+      { create: true, force: true, path: desktop/darktable.desktop }
+    ~/.local/share/applications/digikam.desktop:
+      { create: true, force: true, path: desktop/digikam.desktop }

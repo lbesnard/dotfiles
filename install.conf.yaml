@@ -39,12 +39,6 @@
     ~/.config/ranger: { create: true, force: true, path: config/ranger/ }
     ~/.config/rclone: { create: true, force: true, path: config/rclone/ }
     ~/.config/redlist: { create: true, force: true, path: config/redlist/ }
-    ~/.config/terminator:
-      { create: true, force: true, path: config/terminator/ }
-    ~/.config/i3: { create: true, force: true, path: config/i3/ }
-    ~/.config/autorandr: { create: true, force: true, path: config/autorandr/ }
-    ~/.config/i3blocks: { create: true, force: true, path: config/i3blocks/ }
-    ~/.config/rofi: { create: true, force: true, path: config/rofi/ }
     ~/.config/rmpc: { create: true, force: true, path: config/rmpc/ }
     ~/.config/yazi: { create: true, force: true, path: config/yazi/ }
     ~/.dotfiles: { force: true, path: ".", create: true }
@@ -53,22 +47,9 @@
     ~/.gitconfig: { create: true, force: true, path: gitconfig }
     ~/.gitignore: { force: true, path: gitignore, create: true }
     ~/.initsys.sh: { create: true, force: true, path: initsys.sh }
-    ~/.local/share/applications/joplin.desktop:
-      { create: true, force: true, path: desktop/joplin.desktop }
-    ~/.local/share/applications/nextcloud.desktop:
-      { create: true, force: true, path: desktop/nextcloud.desktop }
-    ~/.local/share/applications/shotcut.desktop:
-      { create: true, force: true, path: desktop/shotcut.desktop }
-    ~/.local/share/applications/balena.desktop:
-      { create: true, force: true, path: desktop/balena.desktop }
-    ~/.local/share/applications/darktable.desktop:
-      { create: true, force: true, path: desktop/darktable.desktop }
-    ~/.local/share/applications/digikam.desktop:
-      { create: true, force: true, path: desktop/digikam.desktop }
     ~/.myclirc: { create: true, force: true, path: myclirc }
     # ~/.p10k.zsh: { force: true, path: zsh/p10k.zsh }
     ~/.psqlrc: { force: true, path: psqlrc, create: true }
-    ~/.screenlayout: { create: true, force: true, path: screenlayout }
     ~/.ssh/id_rsa.pub.pem:
       { create: true, force: true, path: ssh/id_rsa.pub.pem }
     ~/.ssh/id_rsa.pub: { create: true, force: true, path: ssh/id_rsa.pub }
@@ -80,7 +61,6 @@
     ~/.tmux.conf: { force: true, path: tmux/tmux.conf }
     ~/.vimrc: { create: true, force: true, path: vim/vimrc }
     ~/.whatlastgenre: { create: true, force: false, path: whatlastgenre }
-    ~/.xsessionrc: { force: true, path: xsessionrc }
     ~/.zsh_alias: { force: true, path: zsh_alias }
     # Profile files (new descriptive names)
     ~/.zshrc.laptop: { force: true, path: zsh/zshrc.laptop }

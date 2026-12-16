@@ -68,6 +68,8 @@ cd ~/github_repo/dotfiles
 
 Re-run `./install` after adding a link to `install.conf.yaml`.
 
+Links that only apply to one OS live in `install.<os>.conf.yaml`, which `./install` applies after the main config. Currently `install.mint.conf.yaml` (the i3/X11 configs and `.desktop` entries for hand-installed apps), applied only when `/etc/os-release` says `ID=linuxmint`. On NixOS (Hyprland) the i3 setup is useless, Home Manager owns rofi, and the Nix config provides its own `.desktop` entries, which these would shadow.
+
 ### Termux (Android)
 
 First sync the Termux packages (a partial upgrade leaves `curl`/`git` broken with `cannot locate symbol "SSL_set_quic_tls_early_data_enabled"`):
@@ -285,7 +287,7 @@ mise upgrade            # update everything
 ## Layout
 
 ```
-install, install.conf.yaml      dotbot entrypoint and link map
+install, install.conf.yaml      dotbot entrypoint and link map (install.<os>.conf.yaml = per-OS extras)
 initsys.sh, mise/config.toml    bootstrap for fresh machines
 termux-install.sh               bootstrap for Termux (Android)
 zsh/ tmux/ nvim/ config/        tool configs (config/* is linked into ~/.config)
