@@ -1,7 +1,16 @@
-# Desktop entries for apps installed by hand on Linux Mint (AppImages in ~/bin etc.).
-# Only applied on Mint by ./install. On NixOS these apps come from the Nix config, which
-# provides its own .desktop files; linking these would shadow them.
+# Links that only apply on Linux Mint (applied by ./install after install.conf.yaml):
+#  - the i3/X11 setup (NixOS runs Hyprland on Wayland; Home Manager also owns ~/.config/rofi there)
+#  - .desktop entries for hand-installed apps; on NixOS the Nix config provides its own,
+#    and linking these would shadow them.
 - link:
+    ~/.config/terminator:
+      { create: true, force: true, path: config/terminator/ }
+    ~/.config/i3: { create: true, force: true, path: config/i3/ }
+    ~/.config/autorandr: { create: true, force: true, path: config/autorandr/ }
+    ~/.config/i3blocks: { create: true, force: true, path: config/i3blocks/ }
+    ~/.config/rofi: { create: true, force: true, path: config/rofi/ }
+    ~/.screenlayout: { create: true, force: true, path: screenlayout }
+    ~/.xsessionrc: { force: true, path: xsessionrc }
     ~/.local/share/applications/joplin.desktop:
       { create: true, force: true, path: desktop/joplin.desktop }
     ~/.local/share/applications/nextcloud.desktop:
