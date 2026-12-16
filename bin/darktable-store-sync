@@ -10,6 +10,11 @@
 # activated automatically: styles/presets are imported from darktable's UI, themes are
 # linked into ~/.config/darktable/themes, LUTs are picked via the lut3d module's folder.
 #
+# Lua: the official darktable-org/lua-scripts repo (pinned) is installed into
+# ~/.config/darktable/lua (lib, contrib, official, tools, ...; lua/user is left alone) and
+# 'require "tools/script_manager"' is added to luarc. Enable scripts in darktable's
+# script_manager module. Set DT_NO_LUA=1 to skip.
+#
 # Styles: 'sync' also builds $DT_IMPORT_DIR (default ~/darktable-styles-import), a flat,
 # visible folder with every store .dtstyle so one Ctrl+A imports them all. Each copy's
 # style name is prefixed "<pack>|", which darktable shows as a collapsible group (tree
@@ -109,13 +114,66 @@ build_style_import() {
   fi
 }
 
+# Install the official lua-scripts into the darktable config dir, then make sure luarc loads
+# script_manager. Only the repo's own top-level dirs are replaced; lua/user is never touched.
+install_lua() {
+  local src="$dest/lua-scripts" d
+  [ -z "${DT_NO_LUA:-}" ] && [ -d "$src" ] || return 0
+  mkdir -p "$cfg/lua"
+  for d in lib contrib official tools data examples locale; do
+    [ -d "$src/$d" ] && rsync -a --delete "$src/$d/" "$cfg/lua/$d/"
+  done
+  touch "$cfg/luarc"
+  grep -qxF 'require "tools/script_manager"' "$cfg/luarc" || echo 'require "tools/script_manager"' >> "$cfg/luarc"
+  echo "==> lua-scripts installed in $cfg/lua (enable scripts via script_manager)"
+}
+
+# darktable loads a user theme via @import from $cfg/themes, and the theme's own
+# '@import url("darktable.css")' then resolves NEXT TO IT, where the base files don't exist
+# (they live in darktable's install dir). So the store themes silently load without a base
+# style and look unchanged. Fix: install themes as copies whose base imports are rewritten
+# to absolute file:// URLs under a stable symlink to darktable's real themes dir.
+base_themes_dir() {
+  local bin real
+  bin=$(command -v darktable) || return 1
+  real=$(readlink -f "$bin") || return 1
+  local d="$(dirname "$real")/../share/darktable/themes"
+  [ -d "$d" ] && readlink -f "$d"
+}
+
+rewrite_base_imports() {  # <css file>; rewrite imports of darktable's own css to $stable
+  local f=$1 name
+  for name in $base_names; do
+    sed -i -E "s#@import[[:space:]]+url\((['\"]?)(\.\./)?$name\1\)#@import url(\"file://$stable/$name\")#g" "$f"
+  done
+}
+
 link_themes() {
   mkdir -p "$cfg/themes"
-  # drop stale links we created earlier, then relink
+  local real; real=$(base_themes_dir) || { echo "darktable not found, skipping themes" >&2; return 0; }
+  stable="$dest/darktable-themes"; ln -sfn "$real" "$stable"
+  base_names=$(cd "$real" && ls *.css | tr '\n' ' ')
+  # drop what we generated earlier (old symlinks, or copies carrying our marker), then rewrite
   find "$cfg/themes" -maxdepth 1 -type l -lname "$dest/*" -delete
-  local f
+  { grep -l -s '^/\* darktable-store-sync \*/' "$cfg"/themes/*.css 2>/dev/null || true; } | xargs -r rm -f
+  local f z
   for f in "$dest"/store/themes/*/*.css; do
-    [ -e "$f" ] && ln -sf "$f" "$cfg/themes/$(basename "$f")"
+    [ -e "$f" ] || continue
+    # A real theme builds on a base theme with @import. Without it the file is a user.css
+    # overlay (e.g. switzer): picked as a theme it would replace the whole UI style.
+    grep -q '@import' "$f" || { echo "    skipping $(basename "$f"): user.css overlay, not a theme" >&2; continue; }
+    { echo '/* darktable-store-sync */'; cat "$f"; } > "$cfg/themes/$(basename "$f")"
+    rewrite_base_imports "$cfg/themes/$(basename "$f")"
+  done
+  # Zip themes (e.g. md3-*): extract when the zip holds a top-level .css. They share a md3/
+  # subfolder that the css @imports. Font-only zips are skipped; __MACOSX junk excluded.
+  for z in "$dest"/store/themes/*/*.zip; do
+    [ -e "$z" ] || continue
+    unzip -Z1 "$z" 2>/dev/null | grep -qE '^[^/]+\.css$' || continue
+    unzip -q -o "$z" -x '__MACOSX/*' -d "$cfg/themes"
+    for f in $(unzip -Z1 "$z" | grep -E '\.css$' | tr ' ' '?'); do
+      [ -e "$cfg/themes/$f" ] && rewrite_base_imports "$cfg/themes/$f"
+    done
   done
 }
 
@@ -138,6 +196,7 @@ case "${1:-sync}" in
   sync)
     while read -r name url rev; do sync_one "$name" "$url" "$rev"; done < <(read_pins)
     link_themes
+    install_lua
     build_style_import
     echo
     echo "Done. Content in $dest"
@@ -150,6 +209,12 @@ Using the fetched content in darktable   (content: $dest)
 THEMES (restart darktable)
   Theme CSS files are linked into $cfg/themes by 'sync'.
   Restart darktable, then: preferences (gear icon) > general > theme. Pick one.
+  Themes are installed as copies whose base @import points at darktable's own theme dir
+  (via $dest/darktable-themes); re-run sync after a darktable update so that link follows.
+  Zip themes (md3-*) are extracted there too. A css without @import (switzer) is a user.css
+  overlay, not a theme: it is skipped. To use it, pick a normal theme first, then copy
+  $dest/store/themes/switzer/switzer.css to $cfg/user.css and tick
+  preferences > general > "load theme modifications from user.css". Restart darktable.
 
 STYLES (no restart)  one-click looks across many modules
   'sync' builds one flat folder with every store style:  $import_dir
@@ -176,9 +241,12 @@ LUTS (no restart)
   2. darkroom > "lut 3D" module > choose a LUT from the file selector.
 
 LUA SCRIPTS (restart; optional)
-  1. $(basename "$0") lua <slug>          e.g. ayeda-ok-enfuse-as
-  2. add  require "user/<filename-without-.lua>"  to $cfg/luarc
-  3. restart darktable. Lua must be enabled in preferences > lua options.
+  'sync' installs the official lua-scripts into $cfg/lua and loads script_manager.
+  1. Restart darktable. In the lighttable's left panel open "scripts" (script_manager).
+  2. Pick a category (contrib, official, ...) and switch scripts on/off there.
+  Extra single scripts from the store (not in the official repo):
+     $(basename "$0") lua <slug>          e.g. ayeda-ok-enfuse-as
+     then add  require "user/<filename-without-.lua>"  to $cfg/luarc and restart.
 
 CAMERA PROFILES: not needed unless you dislike your camera's default colours.
   Browse $dest/store/camera-profiles/ for your body if you do.
