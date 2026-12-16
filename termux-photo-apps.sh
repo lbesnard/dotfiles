@@ -23,6 +23,8 @@
 #   DARKTABLE_FROM=appimage  or "apt" (older, but no AppImage tricks)
 #   WITH_DARKTABLE=1 WITH_DIGIKAM=1   set to 0 to skip one of them
 #   WITH_T3MUJIN=1           film emulation styles (t3mujinpack, from its master branch) for darktable
+#   WITH_STORE_STYLES=1      the community styles from the darktable store (martinus-523/darktable-store-data),
+#                            ~330 of them, each named "<pack>|<style>" so darktable groups them by pack
 #   FORCE_CONFIG=1           re-apply config/darktable/darktablerc.termux (otherwise applied once, old one kept as .bak)
 #   PHOTOS_DIR=/storage/XXXX-XXXX   what the launchers expose as /mnt/photos (default: first removable volume
 #                                   under /storage, else /storage/emulated/0/Pictures)
@@ -35,6 +37,7 @@ WITH_DARKTABLE="${WITH_DARKTABLE:-1}"
 WITH_DIGIKAM="${WITH_DIGIKAM:-1}"
 WITH_T3MUJIN="${WITH_T3MUJIN:-1}"
 T3MUJIN_REF="${T3MUJIN_REF:-master}"
+WITH_STORE_STYLES="${WITH_STORE_STYLES:-1}"
 FORCE_CONFIG="${FORCE_CONFIG:-0}"
 DOTFILES_RAW_BASE="${DOTFILES_RAW_BASE:-https://raw.githubusercontent.com/lbesnard/dotfiles/main}"
 BIN_DIR="$HOME/.local/bin"   # not ~/bin: that one is a symlink into the dotfiles repo
@@ -66,6 +69,7 @@ log "Installing packages inside $DISTRO"
 proot-distro login "$DISTRO" --shared-tmp -- env \
     WITH_DARKTABLE="$WITH_DARKTABLE" WITH_DIGIKAM="$WITH_DIGIKAM" DARKTABLE_FROM="$DARKTABLE_FROM" \
     WITH_T3MUJIN="$WITH_T3MUJIN" T3MUJIN_REF="$T3MUJIN_REF" FORCE_CONFIG="$FORCE_CONFIG" \
+    WITH_STORE_STYLES="$WITH_STORE_STYLES" \
     DOTFILES_RAW_BASE="$DOTFILES_RAW_BASE" \
     bash -s <<'GUEST'
 set -eu
@@ -165,6 +169,38 @@ if [ "$WITH_DARKTABLE" = 1 ]; then
                 echo "  could not read the database (is darktable still running?); quit it and re-run" >&2
             fi
         fi
+    fi
+
+    # Community styles from the darktable store, built by bin/darktable-store-sync from this repo
+    # (pinned commit in config/darktable/store.pins; DT_ONLY_STYLES=1 = styles only, nothing else).
+    # Each style is renamed "<pack>|<name>", so darktable shows one group per pack and same-named
+    # styles from different packs do not clash. They go into the same shared styles/ folder as
+    # t3mujinpack above, so darktable imports them at startup, skipping names it already has.
+    if [ "$WITH_STORE_STYLES" = 1 ]; then
+        if [ -d /opt/darktable/usr/share/darktable ]; then
+            styles=/opt/darktable/usr/share/darktable/styles
+        else
+            styles=/usr/share/darktable/styles
+        fi
+        log "darktable store styles -> $styles"
+        apt-get -y install --no-install-recommends git perl >/dev/null
+        tmp=$(mktemp -d)
+        if curl -fsSL -o "$tmp/darktable-store-sync" "$DOTFILES_RAW_BASE/bin/darktable-store-sync" \
+           && curl -fsSL -o "$tmp/store.pins" "$DOTFILES_RAW_BASE/config/darktable/store.pins"; then
+            if DT_ONLY_STYLES=1 DT_STORE_PINS="$tmp/store.pins" DT_STORE_DIR="$tmp/store" \
+               DT_IMPORT_DIR="$tmp/import" DT_CONFIG_DIR="$tmp/cfg" DT_EXTRA_STYLES_DIR=/nonexistent \
+               bash "$tmp/darktable-store-sync" >"$tmp/sync.log" 2>&1; then
+                mkdir -p "$styles"
+                rm -f "$styles"/*__*.dtstyle      # earlier store styles (pack__name.dtstyle); t3mujinpack files have no '__'
+                find "$tmp/import" -maxdepth 1 -name '*.dtstyle' -exec cp -t "$styles" {} +
+                echo "  $(ls "$styles" | grep -c '__') store styles installed"
+            else
+                echo "  store sync failed; skipping (last lines:)" >&2; tail -5 "$tmp/sync.log" >&2
+            fi
+        else
+            echo "  could not download the store sync script from $DOTFILES_RAW_BASE; skipping" >&2
+        fi
+        rm -rf "$tmp"
     fi
 
     # darktablerc from the dotfiles repo (config/darktable/darktablerc.termux): applied once,

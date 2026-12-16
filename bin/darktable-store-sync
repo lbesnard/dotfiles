@@ -15,6 +15,9 @@
 # 'require "tools/script_manager"' is added to luarc. Enable scripts in darktable's
 # script_manager module. Set DT_NO_LUA=1 to skip.
 #
+# DT_ONLY_STYLES=1: fetch only the store and build only the styles import folder (no
+# themes, no Lua, no t3mujinpack). Used by termux-photo-apps.sh on the phone.
+#
 # Styles: 'sync' also builds $DT_IMPORT_DIR (default ~/darktable-styles-import), a flat,
 # visible folder with every store .dtstyle so one Ctrl+A imports them all. Each copy's
 # style name is prefixed "<pack>|", which darktable shows as a collapsible group (tree
@@ -30,6 +33,7 @@ dest="${DT_STORE_DIR:-$HOME/.local/share/darktable-store}"
 cfg="${DT_CONFIG_DIR:-$HOME/.config/darktable}"
 import_dir="${DT_IMPORT_DIR:-$HOME/darktable-styles-import}"
 extra_dir="${DT_EXTRA_STYLES_DIR:-$HOME/Nextcloud/3. resources/DarktablePresets}"
+skip_packs="${DT_SKIP_STYLE_PACKS-joaoalmeida-t3mujinpack}"   # space-separated pack slugs
 
 # sparse-checkout patterns (gitignore syntax; later lines win): functional files only,
 # no preview images / sample RAWs / Windows leftovers.
@@ -72,7 +76,9 @@ clean() { local b; b=$(basename "$1"); b=${b%.xml}; b=${b%.dtstyle}; printf '%s'
 slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/-?[0-9]{8}t[0-9]{6}z.*$//; s/[^a-z0-9]+/-/g; s/^-+|-+$//g'; }
 
 # Flat copy of every style with the name rewritten to "<pack>|<name>".
-# t3mujinpack is left out: its names already carry a "t3mujinpack - ...|..." group.
+# Packs in $skip_packs are left out. Default: the store's own copy of t3mujinpack
+# (joaoalmeida-t3mujinpack), because t3mujinpack is installed from its upstream repo
+# ("t3mujinpack - ...|..." names) and importing both would duplicate all 53 styles.
 build_style_import() {
   command -v perl >/dev/null || { echo "perl missing, skipping style import folder" >&2; return 0; }
   # only ever wipe a folder this script created
@@ -85,6 +91,7 @@ build_style_import() {
   for f in "$dest"/store/styles/*/styles/*.dtstyle; do
     [ -e "$f" ] || continue
     pack=$(basename "$(dirname "$(dirname "$f")")")
+    case " $skip_packs " in *" $pack "*) continue ;; esac
     emit_style "$f" "$pack" "${pack}__$(basename "$f" .dtstyle)"
     n=$((n+1))
   done
@@ -194,9 +201,14 @@ case "${1:-sync}" in
     for f in "$src"/*.lua; do ln -sf "$f" "$cfg/lua/user/$(basename "$f")"; done
     echo "linked. Add a matching  require \"user/<name>\"  line to $cfg/luarc" ;;
   sync)
-    while read -r name url rev; do sync_one "$name" "$url" "$rev"; done < <(read_pins)
-    link_themes
-    install_lua
+    while read -r name url rev; do
+      [ -n "${DT_ONLY_STYLES:-}" ] && [ "$name" != store ] && continue
+      sync_one "$name" "$url" "$rev"
+    done < <(read_pins)
+    if [ -z "${DT_ONLY_STYLES:-}" ]; then
+      link_themes
+      install_lua
+    fi
     build_style_import
     echo
     echo "Done. Content in $dest"
@@ -227,8 +239,8 @@ STYLES (no restart)  one-click looks across many modules
   Import only some packs? Select just those files (names start with the pack name).
   Extra styles from $extra_dir (if present) are in the same folder, grouped under
   "nextcloud|...".
-  t3mujinpack is NOT in that folder (already imported, names are pre-grouped); its
-  files are in $dest/t3mujinpack/. Re-running sync rebuilds the folder.
+  The store's own t3mujinpack copy (joaoalmeida-t3mujinpack) is left out of that folder so
+  t3mujinpack is not imported twice; the upstream files are in $dest/t3mujinpack/. Re-running sync rebuilds the folder.
   To remove imported styles later, delete them from the styles module (the group
   prefix makes a whole pack easy to find).
 

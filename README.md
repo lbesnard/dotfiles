@@ -118,6 +118,10 @@ Then run `darktable-x11` or `digikam-x11` from a Termux shell (`debian-x11` give
 * [t3mujinpack](https://github.com/t3mujinpack/t3mujinpack) film emulations are copied into darktable's shared
   `styles/` folder, which darktable imports at startup (`WITH_T3MUJIN=0` to skip). They come from the repo's `master`, not the
   v0.6.0 release, whose black-and-white styles render solid black ([issue #50](https://github.com/t3mujinpack/t3mujinpack/issues/50)).
+* The community styles from the [darktable store](https://github.com/martinus-523/darktable-store-data) (~330, built by
+  [`bin/darktable-store-sync`](bin/darktable-store-sync) at the commit pinned in `config/darktable/store.pins`) go into the same
+  folder. Each is named `<pack>|<style>`, so darktable groups them by pack (use the tree view of the styles module).
+  `WITH_STORE_STYLES=0` to skip.
   Re-running the script also deletes the old flat-named styles from darktable's database (quit darktable first).
 * darktable's config comes from [`config/darktable/darktablerc.termux`](config/darktable/darktablerc.termux), the laptop's
   `darktablerc` minus machine-specific keys (lua, collections, paths, window geometry), with the import dialog set to
