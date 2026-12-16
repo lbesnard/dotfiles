@@ -24,7 +24,10 @@
 #   WITH_DARKTABLE=1 WITH_DIGIKAM=1   set to 0 to skip one of them
 #   WITH_T3MUJIN=1           film emulation styles (t3mujinpack, from its master branch) for darktable
 #   WITH_STORE_STYLES=1      the community styles from the darktable store (martinus-523/darktable-store-data),
-#                            ~330 of them, each named "<pack>|<style>" so darktable groups them by pack
+#                            ~330 of them, each named "<pack>|<style>" so darktable groups them by pack.
+#                            A copy is kept in /root/darktable-styles-import (proot) for a manual import (Ctrl+A).
+#                            Module presets (.dtpreset, e.g. bovender) are copied to /root/darktable-presets-import
+#                            inside the proot: import them from a module's presets menu in the darkroom
 #   FORCE_CONFIG=1           re-apply config/darktable/darktablerc.termux (otherwise applied once, old one kept as .bak)
 #   PHOTOS_DIR=/storage/XXXX-XXXX   what the launchers expose as /mnt/photos (default: first removable volume
 #                                   under /storage, else /storage/emulated/0/Pictures)
@@ -188,12 +191,14 @@ if [ "$WITH_DARKTABLE" = 1 ]; then
         if curl -fsSL -o "$tmp/darktable-store-sync" "$DOTFILES_RAW_BASE/bin/darktable-store-sync" \
            && curl -fsSL -o "$tmp/store.pins" "$DOTFILES_RAW_BASE/config/darktable/store.pins"; then
             if DT_ONLY_STYLES=1 DT_STORE_PINS="$tmp/store.pins" DT_STORE_DIR="$tmp/store" \
-               DT_IMPORT_DIR="$tmp/import" DT_CONFIG_DIR="$tmp/cfg" DT_EXTRA_STYLES_DIR=/nonexistent \
+               DT_IMPORT_DIR=/root/darktable-styles-import DT_CONFIG_DIR="$tmp/cfg" DT_EXTRA_STYLES_DIR=/nonexistent \
+               DT_PRESETS_DIR=/root/darktable-presets-import \
                bash "$tmp/darktable-store-sync" >"$tmp/sync.log" 2>&1; then
                 mkdir -p "$styles"
                 rm -f "$styles"/*__*.dtstyle      # earlier store styles (pack__name.dtstyle); t3mujinpack files have no '__'
-                find "$tmp/import" -maxdepth 1 -name '*.dtstyle' -exec cp -t "$styles" {} +
-                echo "  $(ls "$styles" | grep -c '__') store styles installed"
+                find /root/darktable-styles-import -maxdepth 1 -name '*.dtstyle' -exec cp -t "$styles" {} +
+                echo "  $(ls "$styles" | grep -c '__') store styles installed in $styles"
+                echo "  also in /root/darktable-styles-import: in darktable, lighttable > styles > import, select all (Ctrl+A)"
             else
                 echo "  store sync failed; skipping (last lines:)" >&2; tail -5 "$tmp/sync.log" >&2
             fi

@@ -33,6 +33,7 @@ dest="${DT_STORE_DIR:-$HOME/.local/share/darktable-store}"
 cfg="${DT_CONFIG_DIR:-$HOME/.config/darktable}"
 import_dir="${DT_IMPORT_DIR:-$HOME/darktable-styles-import}"
 extra_dir="${DT_EXTRA_STYLES_DIR:-$HOME/Nextcloud/3. resources/DarktablePresets}"
+presets_dir="${DT_PRESETS_DIR:-$HOME/darktable-presets-import}"
 skip_packs="${DT_SKIP_STYLE_PACKS-joaoalmeida-t3mujinpack}"   # space-separated pack slugs
 
 # sparse-checkout patterns (gitignore syntax; later lines win): functional files only,
@@ -119,6 +120,24 @@ build_style_import() {
     done
     echo "==> $m extra styles from $extra_dir (grouped under nextcloud|...)"
   fi
+}
+
+# Flat folder with every store module preset (.dtpreset), named "<pack>__<preset>.dtpreset",
+# so they can be imported from one place (darkroom > module presets menu > import).
+build_presets_import() {
+  local f pack n=0
+  [ -d "$dest/store/presets" ] || return 0
+  if [ -d "$presets_dir" ] && [ ! -e "$presets_dir/.darktable-store-sync" ]; then
+    echo "refusing to reuse $presets_dir (not created by this script); set DT_PRESETS_DIR" >&2
+    return 1
+  fi
+  rm -rf "$presets_dir"; mkdir -p "$presets_dir"; touch "$presets_dir/.darktable-store-sync"
+  for f in "$dest"/store/presets/*/presets/en/*.dtpreset; do
+    [ -e "$f" ] || continue
+    pack=$(basename "$(dirname "$(dirname "$(dirname "$f")")")")
+    cp "$f" "$presets_dir/${pack}__$(basename "$f")"; n=$((n+1))
+  done
+  echo "==> $n store presets written to $presets_dir (names prefixed with their pack)"
 }
 
 # Install the official lua-scripts into the darktable config dir, then make sure luarc loads
@@ -210,6 +229,7 @@ case "${1:-sync}" in
       install_lua
     fi
     build_style_import
+    build_presets_import
     echo
     echo "Done. Content in $dest"
     echo "Run  darktable-store-sync howto  to see how to use it in darktable."
@@ -246,7 +266,7 @@ STYLES (no restart)  one-click looks across many modules
 
 PRESETS (no restart)  settings for ONE module
   1. darkroom > in the module, click the presets icon (hamburger) in its header > import
-  2. Pick a file from $dest/store/presets/<pack>/presets/en/*.dtpreset
+  2. Pick a file from $presets_dir  (flat copy, "<pack>__<preset>.dtpreset"; rebuilt on sync)
 
 LUTS (no restart)
   1. preferences > processing > "lut 3D" folder: set it to $dest/store/luts
