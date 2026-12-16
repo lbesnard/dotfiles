@@ -4,6 +4,7 @@
 #   darktable-store-sync              clone/checkout the pinned commits
 #   darktable-store-sync --update     move the pins to each upstream HEAD, then sync
 #   darktable-store-sync lua <slug>   link a store Lua script into ~/.config/darktable/lua/user/
+#   darktable-store-sync howto        print how to use the fetched content inside darktable
 #
 # Content lands in $DT_STORE_DIR (default ~/.local/share/darktable-store). Nothing is
 # activated automatically: styles/presets are imported from darktable's UI, themes are
@@ -69,16 +70,45 @@ case "${1:-sync}" in
   sync)
     while read -r name url rev; do sync_one "$name" "$url" "$rev"; done < <(read_pins)
     link_themes
+    echo
+    echo "Done. Content in $dest"
+    echo "Run  darktable-store-sync howto  to see how to use it in darktable."
+    ;;
+  howto)
     cat <<MSG
+Using the fetched content in darktable   (content: $dest)
 
-Done. Content in $dest
-  styles   $dest/store/styles/*/styles/*.dtstyle   $dest/t3mujinpack/*.dtstyle
-           -> lighttable > styles > import   (skip packs you already imported)
-  presets  $dest/store/presets/*/presets/en/*.dtpreset  -> preset menu of each module
-  themes   linked into $cfg/themes  (pick in preferences > general)
-  LUTs     point the lut3d module's folder (preferences > processing) at $dest/store/luts
-  lua      darktable-store-sync lua <slug>
+THEMES (restart darktable)
+  Theme CSS files are linked into $cfg/themes by 'sync'.
+  Restart darktable, then: preferences (gear icon) > general > theme. Pick one.
+
+STYLES (no restart)  one-click looks across many modules
+  1. lighttable > right panel > "styles" module > import
+  2. In the file dialog press Ctrl+L and type the folder (it is hidden under .local):
+       $dest/store/styles/<pack>/styles/
+     then select the .dtstyle files you want.
+  3. Apply: select photos, double-click a style in the list.
+  Skip t3mujinpack if it is already in your library (importing again duplicates it);
+  its files are in $dest/t3mujinpack/.
+
+PRESETS (no restart)  settings for ONE module
+  1. darkroom > in the module, click the presets icon (hamburger) in its header > import
+  2. Pick a file from $dest/store/presets/<pack>/presets/en/*.dtpreset
+
+LUTS (no restart)
+  1. preferences > processing > "lut 3D" folder: set it to $dest/store/luts
+  2. darkroom > "lut 3D" module > choose a LUT from the file selector.
+
+LUA SCRIPTS (restart; optional)
+  1. $(basename "$0") lua <slug>          e.g. ayeda-ok-enfuse-as
+  2. add  require "user/<filename-without-.lua>"  to $cfg/luarc
+  3. restart darktable. Lua must be enabled in preferences > lua options.
+
+CAMERA PROFILES: not needed unless you dislike your camera's default colours.
+  Browse $dest/store/camera-profiles/ for your body if you do.
+
+Tip: don't import everything. A few packs you actually use beat hundreds of entries.
 MSG
     ;;
-  *) echo "usage: $0 [sync|--update|lua <slug>]" >&2; exit 2 ;;
+  *) echo "usage: $0 [sync|--update|lua <slug>|howto]" >&2; exit 2 ;;
 esac
