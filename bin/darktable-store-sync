@@ -132,9 +132,20 @@ link_themes() {
   mkdir -p "$cfg/themes"
   # drop stale links we created earlier, then relink
   find "$cfg/themes" -maxdepth 1 -type l -lname "$dest/*" -delete
-  local f
+  local f z
   for f in "$dest"/store/themes/*/*.css; do
-    [ -e "$f" ] && ln -sf "$f" "$cfg/themes/$(basename "$f")"
+    [ -e "$f" ] || continue
+    # A real theme builds on a base theme with @import. Without it the file is a user.css
+    # overlay (e.g. switzer): picked as a theme it would replace the whole UI style.
+    grep -q '@import' "$f" || { echo "    skipping $(basename "$f"): user.css overlay, not a theme" >&2; continue; }
+    ln -sf "$f" "$cfg/themes/$(basename "$f")"
+  done
+  # Zip themes (e.g. md3-*): extract when the zip holds a top-level .css. They share a md3/
+  # subfolder that the css @imports. Font-only zips are skipped; __MACOSX junk excluded.
+  for z in "$dest"/store/themes/*/*.zip; do
+    [ -e "$z" ] || continue
+    unzip -Z1 "$z" 2>/dev/null | grep -qE '^[^/]+\.css$' || continue
+    unzip -q -o "$z" -x '__MACOSX/*' -d "$cfg/themes"
   done
 }
 
@@ -170,6 +181,10 @@ Using the fetched content in darktable   (content: $dest)
 THEMES (restart darktable)
   Theme CSS files are linked into $cfg/themes by 'sync'.
   Restart darktable, then: preferences (gear icon) > general > theme. Pick one.
+  Zip themes (md3-*) are extracted there too. A css without @import (switzer) is a user.css
+  overlay, not a theme: it is skipped. To use it, pick a normal theme first, then copy
+  $dest/store/themes/switzer/switzer.css to $cfg/user.css and tick
+  preferences > general > "load theme modifications from user.css". Restart darktable.
 
 STYLES (no restart)  one-click looks across many modules
   'sync' builds one flat folder with every store style:  $import_dir
