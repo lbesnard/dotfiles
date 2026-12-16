@@ -14,6 +14,9 @@
 # visible folder with every store .dtstyle so one Ctrl+A imports them all. Each copy's
 # style name is prefixed "<pack>|", which darktable shows as a collapsible group (tree
 # view) and which avoids name clashes between packs. Store originals are never modified.
+# If $DT_EXTRA_STYLES_DIR exists (default ~/Nextcloud/3. resources/DarktablePresets), the
+# .dtstyle / .dtstyle.xml files and .zip archives in it are added too, grouped under
+# "nextcloud|<source>" with the author's leading '*'/'_' sort markers stripped.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,6 +24,7 @@ pins="${DT_STORE_PINS:-$here/../config/darktable/store.pins}"
 dest="${DT_STORE_DIR:-$HOME/.local/share/darktable-store}"
 cfg="${DT_CONFIG_DIR:-$HOME/.config/darktable}"
 import_dir="${DT_IMPORT_DIR:-$HOME/darktable-styles-import}"
+extra_dir="${DT_EXTRA_STYLES_DIR:-$HOME/Nextcloud/3. resources/DarktablePresets}"
 
 # sparse-checkout patterns (gitignore syntax; later lines win): functional files only,
 # no preview images / sample RAWs / Windows leftovers.
@@ -47,7 +51,22 @@ sync_one() {
   git -C "$dir" checkout -q --force FETCH_HEAD
 }
 
-# Flat copy of every store style with the name rewritten to "<pack>|<name>".
+# Write one style into the import folder with its name rewritten to "<group>|<name>".
+# Leading '*', '_' and spaces on the name are stripped (some authors use them to sort).
+# The source is treated as data only: it is read, never executed.
+emit_style() {  # <src file> <group> <output basename without extension>
+  local src=$1 group=$2 base=$3 out
+  out="$import_dir/${base}.dtstyle"
+  while [ -e "$out" ]; do base="${base}_"; out="$import_dir/${base}.dtstyle"; done
+  GROUP="$group" perl -0pe 's|(<info>\s*<name>)[*_ ]*|$1$ENV{GROUP}\||' "$src" > "$out"
+}
+
+# filename -> bare style name: drop .xml/.dtstyle and leading '*'/'_' sort markers
+clean() { local b; b=$(basename "$1"); b=${b%.xml}; b=${b%.dtstyle}; printf '%s' "${b##[*_]}" | sed -E 's/^[*_]+//'; }
+
+slug() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/-?[0-9]{8}t[0-9]{6}z.*$//; s/[^a-z0-9]+/-/g; s/^-+|-+$//g'; }
+
+# Flat copy of every style with the name rewritten to "<pack>|<name>".
 # t3mujinpack is left out: its names already carry a "t3mujinpack - ...|..." group.
 build_style_import() {
   command -v perl >/dev/null || { echo "perl missing, skipping style import folder" >&2; return 0; }
@@ -57,14 +76,37 @@ build_style_import() {
     return 1
   fi
   rm -rf "$import_dir"; mkdir -p "$import_dir"; touch "$import_dir/.darktable-store-sync"
-  local pack f n=0
+  local pack f n=0 m=0
   for f in "$dest"/store/styles/*/styles/*.dtstyle; do
     [ -e "$f" ] || continue
     pack=$(basename "$(dirname "$(dirname "$f")")")
-    perl -0pe 's|(<info>\s*<name>)|${1}'"$pack"'\||' "$f" > "$import_dir/${pack}__$(basename "$f")"
+    emit_style "$f" "$pack" "${pack}__$(basename "$f" .dtstyle)"
     n=$((n+1))
   done
-  echo "==> $n styles written to $import_dir (names prefixed with their pack)"
+  echo "==> $n store styles written to $import_dir (names prefixed with their pack)"
+
+  if [ -d "$extra_dir" ]; then
+    local tmp g z
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' RETURN
+    # loose style files (.dtstyle or .dtstyle.xml) -> group "nextcloud|misc"
+    for f in "$extra_dir"/*.dtstyle "$extra_dir"/*.dtstyle.xml; do
+      [ -f "$f" ] || continue
+      b=$(clean "$f")
+      emit_style "$f" "nextcloud|misc" "nextcloud-misc__$b"; m=$((m+1))
+    done
+    # zip archives -> group "nextcloud|<zip name>"; -j flattens paths, so nothing escapes $tmp
+    for z in "$extra_dir"/*.zip; do
+      [ -f "$z" ] || continue
+      g=$(slug "$(basename "$z" .zip)"); rm -rf "$tmp/x"; mkdir "$tmp/x"
+      unzip -q -j -o "$z" '*.dtstyle' '*.dtstyle.xml' -d "$tmp/x" 2>/dev/null || true
+      for f in "$tmp/x"/*; do
+        [ -f "$f" ] || continue
+        b=$(clean "$f")
+        emit_style "$f" "nextcloud|$g" "nextcloud-${g}__$b"; m=$((m+1))
+      done
+    done
+    echo "==> $m extra styles from $extra_dir (grouped under nextcloud|...)"
+  fi
 }
 
 link_themes() {
@@ -114,10 +156,12 @@ STYLES (no restart)  one-click looks across many modules
   Each style is renamed "<pack>|<name>", so darktable groups them by pack.
   1. lighttable > right panel > "styles" module > import
   2. In the dialog go to $import_dir (type the full path after Ctrl+L,
-     '~' is not expanded), press Ctrl+A, import. All ~380 are added at once.
+     '~' is not expanded), press Ctrl+A, import. All ~400 are added at once.
   3. Switch the styles list to tree view to see one collapsible group per pack.
   4. Apply: select photos, double-click a style.
   Import only some packs? Select just those files (names start with the pack name).
+  Extra styles from $extra_dir (if present) are in the same folder, grouped under
+  "nextcloud|...".
   t3mujinpack is NOT in that folder (already imported, names are pre-grouped); its
   files are in $dest/t3mujinpack/. Re-running sync rebuilds the folder.
   To remove imported styles later, delete them from the styles module (the group
