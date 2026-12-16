@@ -187,6 +187,35 @@ else
     zinit light starship/starship
 fi
 
+# Async starship: never block the prompt on a slow filesystem (e.g. a hung NFS
+# mount in $PWD). Show the previous prompt (or a bare "❯") immediately, render
+# the real one in a background process and swap it in via zle -F.
+if (( $+functions[starship_precmd] || ${#precmd_functions[(r)starship_precmd]} )) || [[ $PROMPT == *'starship prompt'* ]]; then
+    typeset -g _sp_template=$PROMPT _sp_last=$'\n❯ ' _sp_fd=
+    _sp_async_done() {
+        local fd=$1 out
+        if [[ -z $2 || $2 == hup ]]; then
+            IFS= read -r -u $fd -d '' out
+            [[ -n $out ]] && _sp_last=$out
+        fi
+        zle -F $fd 2>/dev/null
+        exec {fd}<&-
+        _sp_fd=
+        PROMPT=$_sp_last
+        zle && zle reset-prompt
+    }
+    _sp_async_precmd() {
+        [[ -n $_sp_fd ]] && { zle -F $_sp_fd 2>/dev/null; exec {_sp_fd}<&-; _sp_fd= }
+        local tmpl=$_sp_template
+        setopt local_options no_monitor
+        exec {_sp_fd}< <(print -rn -- "${(e)tmpl}"; print -rn -- $'\0')
+        zle -F $_sp_fd _sp_async_done
+        PROMPT=$_sp_last
+    }
+    # run after starship's own precmd so STARSHIP_* vars are already set
+    precmd_functions+=(_sp_async_precmd)
+fi
+
 # -----------------------------
 # Colors & terminal settings
 # -----------------------------
