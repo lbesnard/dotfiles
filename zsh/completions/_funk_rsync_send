@@ -1,5 +1,5 @@
-#compdef funk-send
-# zsh completion for bin/funk-send: targets, shows (read live from source_root) and seasons.
+#compdef funk_rsync_send
+# zsh completion for bin/funk_rsync_send: targets, shows (read live from source_root) and seasons.
 
 _funk_send_cfg() { print -r -- ${XDG_CONFIG_HOME:-$HOME/.config}/funk-send/config.json }
 

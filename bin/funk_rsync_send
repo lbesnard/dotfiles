@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""funk-send: push (already converted) TV shows from this machine to another funk machine.
+"""funk_rsync_send: push (already converted) TV shows from this machine to another funk machine.
 
 Typical use, on the powerful machine (beefunk), after Unmanic converted everything:
 
-    cd "/media/.../TV Shows" && funk-send               # inside a show/season dir: sends that one
-    funk-send                                           # fzf multi-select of shows
-    funk-send -s "Stargate (1995)" --all-seasons --delete-dest -n
-    funk-send -s Stargate --season 1 --season 2 --bwlimit 5M
+    cd "/media/.../TV Shows" && funk_rsync_send               # inside a show/season dir: sends that one
+    funk_rsync_send                                           # fzf multi-select of shows
+    funk_rsync_send -s "Stargate (1995)" --all-seasons --delete-dest -n
+    funk_rsync_send -s Stargate --season 1 --season 2 --bwlimit 5M
 
 What is sent: video files only (subtitles are never sent, nor deleted, on the destination).
 Per file, compared with what is already on the destination (listed over ssh):
@@ -41,7 +41,7 @@ NUM_RE = re.compile(r"(\d+)")
 
 
 def die(msg, code=1):
-    print(f"funk-send: {msg}", file=sys.stderr)
+    print(f"funk_rsync_send: {msg}", file=sys.stderr)
     sys.exit(code)
 
 
@@ -90,7 +90,7 @@ def load_config(path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(default_config(), indent=2) + "\n")
         path.chmod(0o600)
-        print(f"funk-send: created {path}. Check it (host, dest_root, source_root), then re-run.")
+        print(f"funk_rsync_send: created {path}. Check it (host, dest_root, source_root), then re-run.")
         sys.exit(0)
     try:
         return json.loads(path.read_text())
@@ -111,7 +111,7 @@ class Target:
         self.bwlimit = bwlimit or c.get("bwlimit") or ""
         ssh = ["ssh", "-p", str(self.port), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
                "-o", "LogLevel=ERROR", "-o", "ServerAliveInterval=60", "-o", "ControlMaster=auto",
-               "-o", f"ControlPath=/tmp/funk-send-{os.getuid()}-%C", "-o", "ControlPersist=300"]
+               "-o", f"ControlPath=/tmp/funk_rsync_send-{os.getuid()}-%C", "-o", "ControlPersist=300"]
         if c.get("identity_file"):
             ssh += ["-i", os.path.expanduser(c["identity_file"])]
         if self.user:
@@ -329,7 +329,7 @@ def plan_show(show, seasons, root, tgt, cfg, args):
 
 # ---------------------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(prog="funk-send", description="Push converted TV shows to another funk machine.",
+    ap = argparse.ArgumentParser(prog="funk_rsync_send", description="Push converted TV shows to another funk machine.",
                                  epilog=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-t", "--to", help="target from the config (default: default_target)")
     ap.add_argument("-s", "--show", action="append", help="show name, substring or glob (repeatable). Omit for fzf")
@@ -419,7 +419,7 @@ def main():
             rc = subprocess.run(cmd).returncode
             os.unlink(tmp.name)
             if rc:
-                print(f"funk-send: rsync failed (exit {rc}) for {g.dest_rel}; its deletions are skipped", file=sys.stderr)
+                print(f"funk_rsync_send: rsync failed (exit {rc}) for {g.dest_rel}; its deletions are skipped", file=sys.stderr)
                 failed += 1
                 continue
         for i in range(0, len(g.delete), 40):
