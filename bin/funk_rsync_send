@@ -144,7 +144,7 @@ class Target:
 
 
 # ---------------------------------------------------------------------------- selection
-def fzf(items, prompt, multi=True, preview=None, query=None, env=None):
+def fzf(items, prompt, multi=True, preview=None, query=None, env=None, extra=None):
     if not shutil.which("fzf"):
         die("fzf not found (needed for the interactive picker; pass --show instead)")
     if not sys.stdin.isatty():
@@ -156,6 +156,7 @@ def fzf(items, prompt, multi=True, preview=None, query=None, env=None):
         cmd += ["--preview", preview]
     if query:
         cmd += ["--query", query]
+    cmd += extra or []
     r = subprocess.run(cmd, input="\n".join(items), text=True, stdout=subprocess.PIPE, env={**os.environ, **(env or {})})
     return [x for x in r.stdout.splitlines() if x]
 
@@ -165,7 +166,75 @@ def season_num(name):
     return int(m.group(1)) if m else (0 if "special" in name.lower() else None)
 
 
-def resolve_shows(args, root):
+def _du_lines(out):
+    """'<KiB>\\t<name>/' lines from du -sk -> {name: bytes}."""
+    sizes = {}
+    for line in out.splitlines():
+        kb, _, name = line.partition("\t")
+        if kb.isdigit() and name:
+            sizes[name.rstrip("/")] = int(kb) * 1024
+    return sizes
+
+
+def show_sizes(root, tgt):
+    """({show: source bytes}, {show: destination bytes}) measured in parallel, one du per side."""
+    from concurrent.futures import ThreadPoolExecutor
+    du = "du -sk --apparent-size -- ./*/ 2>/dev/null || du -sk -- ./*/ 2>/dev/null"
+
+    def local():
+        r = subprocess.run(["sh", "-c", du], cwd=root, capture_output=True, text=True)
+        return _du_lines(r.stdout.replace("\t./", "\t"))
+
+    def remote():
+        r = tgt.run(f"cd {shlex.quote(tgt.dest_root)} 2>/dev/null && ({du})")
+        return _du_lines(r.stdout.replace("\t./", "\t"))
+
+    with ThreadPoolExecutor(2) as ex:
+        a, b = ex.submit(local), ex.submit(remote)
+        return a.result(), b.result()
+
+
+def rank_shows(shows, src, dst, mode):
+    """Rows 'saved<TAB>ratio<TAB>source<TAB>dest<TAB>name', best first.
+
+    saved = dest - source: what sending the (smaller, converted) show frees on the destination.
+    ratio = saved / source: bytes freed per byte pushed over the slow link.
+    Shows missing on the destination, or not smaller than it, sort last.
+    """
+    def key(n):
+        s, d = src.get(n, 0), dst.get(n, 0)
+        saved = d - s
+        ratio = saved / s if s else float("-inf")
+        good = d > 0 and s > 0 and saved > 0
+        return (good, saved if mode == "saved" else ratio)
+
+    rows = []
+    for n in (sorted(shows) if mode == "name" else sorted(shows, key=key, reverse=True)):
+        s, d = src.get(n, 0), dst.get(n)
+        if d is None:
+            rows.append(f"{'new':>9}\t{'':>6}\t{human(s):>9}\t{'-':>9}\t{n}")
+        else:
+            saved = d - s
+            sign = "-" if saved < 0 else "+"
+            ratio = f"{saved / s:.1f}x" if s and saved > 0 else ""
+            rows.append(f"{sign + human(abs(saved)):>9}\t{ratio:>6}\t{human(s):>9}\t{human(d):>9}\t{n}")
+    return rows
+
+
+def pick_shows(shows, root, tgt, mode):
+    extra = ["--delimiter", "\t", "--no-sort", "--tiebreak=index",
+             "--header", "TAB select, ctrl-a all | freed on dest | per byte sent | source | dest"]
+    try:
+        src, dst = show_sizes(root, tgt)
+        items = rank_shows(shows, src, dst, mode)
+    except Exception as e:  # sizes are a convenience; never block sending
+        print(f"funk_rsync_send: could not measure sizes ({e}); plain list", file=sys.stderr)
+        return fzf(shows, "Shows to send > ", preview='ls -1 "$FUNK_ROOT"/{}', env={"FUNK_ROOT": str(root)})
+    picked = fzf(items, "Shows to send > ", preview='ls -1 "$FUNK_ROOT"/{5}', env={"FUNK_ROOT": str(root)}, extra=extra)
+    return [x.split("\t")[-1] for x in picked]
+
+
+def resolve_shows(args, root, tgt):
     all_shows = sorted(p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith("."))
     chosen, seasons_from_cwd = [], []
     if args.show:
@@ -190,7 +259,7 @@ def resolve_shows(args, root):
             if len(parts) > 1 and season_num(parts[1]) is not None:
                 seasons_from_cwd = [season_num(parts[1])]
         else:
-            chosen = fzf(all_shows, "Shows to send > ", preview='ls -1 "$FUNK_ROOT"/{}', env={"FUNK_ROOT": str(root)})
+            chosen = pick_shows(all_shows, root, tgt, args.sort)
     chosen = list(dict.fromkeys(chosen))
     if not chosen:
         die("nothing selected", 0)
@@ -333,6 +402,9 @@ def main():
                                  epilog=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-t", "--to", help="target from the config (default: default_target)")
     ap.add_argument("-s", "--show", action="append", help="show name, substring or glob (repeatable). Omit for fzf")
+    ap.add_argument("--sort", choices=("saved", "ratio", "name"), default="saved",
+                    help="fzf show order: saved = most space freed on the destination first (default), "
+                         "ratio = most freed per byte sent, name")
     ap.add_argument("--season", action="append", type=int, help="season number (repeatable)")
     ap.add_argument("--all-seasons", action="store_true", help="all seasons (skips the season picker)")
     ap.add_argument("--delete-dest", action="store_true",
@@ -367,7 +439,7 @@ def main():
     if not root.is_dir():
         die(f"source_root {root} is not a directory")
 
-    shows, cwd_seasons = resolve_shows(args, root)
+    shows, cwd_seasons = resolve_shows(args, root, tgt)
     seasons = resolve_seasons(args, root, shows, cwd_seasons)
 
     print(f"{root}  ->  {tgt.name} ({tgt.host}:{tgt.dest_root})" + (f"  [bwlimit {tgt.bwlimit}]" if tgt.bwlimit else ""))
