@@ -195,7 +195,7 @@ def show_sizes(root, tgt):
 
 
 def rank_shows(shows, src, dst, mode):
-    """Rows 'saved<TAB>ratio<TAB>source<TAB>dest<TAB>name', best first.
+    """Rows 'saved  ratio  source  dest<TAB>name', best first.
 
     saved = dest - source: what sending the (smaller, converted) show frees on the destination.
     ratio = saved / source: bytes freed per byte pushed over the slow link.
@@ -212,25 +212,25 @@ def rank_shows(shows, src, dst, mode):
     for n in (sorted(shows) if mode == "name" else sorted(shows, key=key, reverse=True)):
         s, d = src.get(n, 0), dst.get(n)
         if d is None:
-            rows.append(f"{'new':>9}\t{'':>6}\t{human(s):>9}\t{'-':>9}\t{n}")
+            rows.append(f"{'new':>9}  {'':>6}  {human(s):>9}  {'-':>9}\t{n}")
         else:
             saved = d - s
             sign = "-" if saved < 0 else "+"
             ratio = f"{saved / s:.1f}x" if s and saved > 0 else ""
-            rows.append(f"{sign + human(abs(saved)):>9}\t{ratio:>6}\t{human(s):>9}\t{human(d):>9}\t{n}")
+            rows.append(f"{sign + human(abs(saved)):>9}  {ratio:>6}  {human(s):>9}  {human(d):>9}\t{n}")
     return rows
 
 
 def pick_shows(shows, root, tgt, mode):
     extra = ["--delimiter", "\t", "--no-sort", "--tiebreak=index",
-             "--header", "TAB select, ctrl-a all | freed on dest | per byte sent | source | dest"]
+             "--header", f"TAB select, ctrl-a all\n{'FREED':>9}  {'x SENT':>6}  {'SOURCE':>9}  {'DEST':>9}  (sorted by {mode})"]
     try:
         src, dst = show_sizes(root, tgt)
         items = rank_shows(shows, src, dst, mode)
     except Exception as e:  # sizes are a convenience; never block sending
         print(f"funk_rsync_send: could not measure sizes ({e}); plain list", file=sys.stderr)
         return fzf(shows, "Shows to send > ", preview='ls -1 "$FUNK_ROOT"/{}', env={"FUNK_ROOT": str(root)})
-    picked = fzf(items, "Shows to send > ", preview='ls -1 "$FUNK_ROOT"/{5}', env={"FUNK_ROOT": str(root)}, extra=extra)
+    picked = fzf(items, "Shows to send > ", preview='ls -1 "$FUNK_ROOT"/{2}', env={"FUNK_ROOT": str(root)}, extra=extra)
     return [x.split("\t")[-1] for x in picked]
 
 
