@@ -93,10 +93,10 @@ TreeView Font=Montserrat,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0
 Update Type=0
 
 [AlbumFolderView Sidebar]
-CurrentIndex=2501
-Expansion=0,1,1306,1322,2501,2498,2500,2497,2491,2492,2490,2489,2487,2486,2485,2481,1640,1639,1340,1336,1339,1338,1337,1315,1313,1312,1283,1300,1288,1291,1290,1289,1287,1286,1285,1279,1269,1258,1249,1238,1237,1236,1208,1198,1199,1197,1196,1195,1182,1163,1162,1161,1155,903,759,598,528,514,516,513,511,508,506,501,496,495,421,419,420,417,416,415,414,413,412,409,408,318,339,338,337,321,320,319,317,300,299,293,130,129,128,127,124,120,123,122,111,108,106,-3,1325,1331,1332,1333
+CurrentIndex=2504
+Expansion=0,1,1306,1322,2504,2501,2498,2500,2497,2491,2492,2490,2489,2487,2486,2485,2481,1640,1639,1340,1336,1339,1338,1337,1315,1313,1312,1283,1300,1288,1291,1290,1289,1287,1286,1285,1279,1269,1258,1249,1238,1237,1236,1208,1198,1199,1197,1196,1195,1182,1163,1162,1161,1155,903,759,598,528,514,516,513,511,508,506,501,496,495,421,419,420,417,416,415,414,413,412,409,408,318,339,338,337,321,320,319,317,300,299,293,130,129,128,127,124,120,123,122,111,108,106,-3,1325,1331,1332,1333
 RestoreChecked=false
-Selection=2501
+Selection=2504
 SortColumn=0
 SortOrder=1
 
@@ -131,7 +131,7 @@ TagComboBox-Checked=
 TagComboBox-CurrentIndex=237
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=625,364
+TagComboBox-Selection=544,364
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 UseWholeAlbumsEntry=true
@@ -1011,7 +1011,7 @@ tagPaths=1
 
 [Database Settings]
 Database Connectoptions=
-Database Encrypted Password=AwJjY2M=
+Database Encrypted Password=AwJ9fX0=
 Database Hostname=
 Database Name=/home/lbesnard/Documents/Digikam/
 Database Name Face=/home/lbesnard/Documents/Digikam/
@@ -1044,7 +1044,7 @@ Minimized=false
 RestoreSize=-1
 
 [Digikam Right Sidebar]
-ActiveTab=6
+ActiveTab=7
 DigikamProperties Expanded=true
 FileProperties Expanded=true
 ItemProperties Expanded=true
@@ -1243,7 +1243,7 @@ TagComboBox-Checked=
 TagComboBox-CurrentIndex=4
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=625,364
+TagComboBox-Selection=544,364
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 Use Full CPU=false
@@ -1266,10 +1266,10 @@ Last search album tag relation=0
 Last search results restriction=0
 Lower bound for minimum similarity=40
 TagComboBox-Checked=
-TagComboBox-CurrentIndex=625
+TagComboBox-CurrentIndex=544
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=625
+TagComboBox-Selection=544
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 UseWholeAlbumsEntry=false
@@ -1492,7 +1492,7 @@ TagComboBox-Checked=
 TagComboBox-CurrentIndex=237
 TagComboBox-Expansion=
 TagComboBox-RestoreChecked=true
-TagComboBox-Selection=625,364
+TagComboBox-Selection=544,364
 TagComboBox-SortColumn=0
 TagComboBox-SortOrder=0
 UseWholeAlbumsEntry=true
@@ -1647,8 +1647,18 @@ XMP Level=0
 Version Properties Tab=versions
 Version Properties View Mode=2
 
+[Immich Settings]
+ApiKey=hDqqm9yCvmcNiEfIaDDlx92IUs3HlL5FVxA3RNyQJw
+DownloadDir=
+ExportTargetMode=library
+ReplaceMode=stack
+ServerUrl=https://immich.funkybeefunk.duckdns.org
+
+[ImmichExportWindow]
+1920x1200 screen: Window-Maximized=true
+
 [Import Filters]
-CurrentFilter=2
+CurrentFilter=1
 Filter0=All Files|false|||
 Filter1=Only New Files|true|||
 Filter2=Raw Files|false|||image/x-nikon-nef;image/x-fuji-raf;image/x-adobe-dng;image/x-panasonic-raw;image/x-olympus-orf;image/x-kodak-dcr;image/x-kodak-k25;image/x-sony-arw;image/x-minolta-mrw;image/x-kodak-kdc;image/x-sigma-x3f;image/x-sony-srf;image/x-pentax-pef;image/x-panasonic-raw2;image/x-canon-crw;image/x-sony-sr2;image/x-canon-cr2
@@ -1659,7 +1669,7 @@ IgnoreNames=mgr_data pgr_mgr
 
 [Import MainWindow]
 SplitterState=AAAA/wAAAAEAAAABAAABoAH/////AAAAAAEB
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAIMAAAAhPwBAAAAAfsAAAAeAGkAbQBwAG8AcgB0AF8AdABoAHUAbQBiAGIAYQByCAAAAAAAAAIMAAAASgD///8AAAIMAAAEKQAAAAQAAAAEAAAACAAAAAj8AAAAAA==
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAXeAAAAhPwBAAAAAfsAAAAeAGkAbQBwAG8AcgB0AF8AdABoAHUAbQBiAGIAYQByCAAAAAAAAAXeAAAASgD///8AAADTAAAB5wAAAAQAAAAEAAAACAAAAAj8AAAAAA==
 
 [Import Settings]
 Default Icon Size=142
@@ -1939,9 +1949,9 @@ Version Properties Tab=versions
 Version Properties View Mode=2
 
 [MainWindow]
-InitialAlbumID=2501
+InitialAlbumID=2504
 SplitterState=AAAA/wAAAAEAAAADAAABXgAABHMAAAFVAf////8AAAAAAQE=
-ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAR1AAAAhPwBAAAAAfsAAAAmAG0AYQBpAG4AdwBpAG4AZABvAHcAXwB0AGgAdQBtAGIAYgBhAHIIAAAAAAAABHUAAABKAP///wAABHUAAAREAAAABAAAAAQAAAAIAAAACPwAAAAA
+ThumbbarState=AAAA/wAAAAD9AAAAAQAAAAIAAAHPAAAAhPwBAAAAAfsAAAAmAG0AYQBpAG4AdwBpAG4AZABvAHcAXwB0AGgAdQBtAGIAYgBhAHIIAAAAAAAAAc8AAABKAP///wAAAR0AAAHGAAAABAAAAAQAAAAIAAAACPwAAAAA
 
 [MaintenanceDlg Settings]
 1920x1200 screen: Window-Maximized=true
@@ -2053,7 +2063,7 @@ pano_modifyBinary[$e]=
 
 [People Sidebar]
 CurrentIndex=1089
-Expansion=75,383,386,26,23,106,326,138,493,615,101,201,528,55,54,539,69,4,7,5,6,396,395,565,71,270,93,390,112,398,364,375
+Expansion=75,383,386,26,106,23,326,138,493,615,101,201,528,55,54,539,69,4,7,5,6,396,395,565,71,270,93,390,112,398,364,375
 FaceScanWidgetExpanded=true
 RestoreChecked=false
 Selection=1089
