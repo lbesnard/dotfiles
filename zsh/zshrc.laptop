@@ -79,7 +79,7 @@ task-today() {
   '
 }
 
-if command -v task > /dev/null && [[ -n "$TMUX" ]]; then
+if command -v task > /dev/null && [[ -n "$TMUX" && -o interactive && -t 0 && -t 1 ]]; then
     LAST_PROMPT_FILE="$HOME/.task_last_prompt"
     TODAY=$(date +%Y-%m-%d)
 
