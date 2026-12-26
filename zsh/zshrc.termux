@@ -38,8 +38,11 @@ zinit wait"0a" lucid for \
     atload"_zsh_autosuggest_start" zsh-users/zsh-autosuggestions \
     zdharma-continuum/fast-syntax-highlighting
 
+# Esc Esc: only toggle a "sudo " prefix, never `sudo -e` (see zshrc.common)
+_sudo_prefix_only() { local EDITOR= VISUAL= SUDO_EDITOR=; sudo-command-line }
+
 zinit wait"0b" lucid light-mode for \
-    OMZP::sudo \
+    atload'zle -N sudo-command-line _sudo_prefix_only' OMZP::sudo \
     OMZP::extract \
     zsh-users/zsh-history-substring-search
 

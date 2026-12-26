@@ -291,11 +291,16 @@ zinit wait"0a" lucid for \
     Aloxaf/fzf-tab \
     zdharma-continuum/fast-syntax-highlighting
 
+# Esc Esc: only toggle a "sudo " prefix. With an editor set, the sudo plugin rewrites
+# `vim foo` as `sudo -e foo`, so hide the editor variables from it.
+_sudo_prefix_only() { local EDITOR= VISUAL= SUDO_EDITOR=; sudo-command-line }
+
 # OMZP core plugins
 zinit wait"0b" lucid light-mode for \
   OMZP::"command-not-found" OMZP::"common-aliases" \
   OMZP::"docker-compose" OMZP::"extract" OMZP::"nmap" \
-  OMZP::"pip" OMZP::"rsync" OMZP::"sudo" OMZP::"systemd" \
+  OMZP::"pip" OMZP::"rsync" OMZP::"systemd" \
+  atload'zle -N sudo-command-line _sudo_prefix_only' OMZP::"sudo" \
   OMZP::"taskwarrior" OMZP::"vagrant" OMZP::"virtualenv" OMZP::"web-search" \
   "zsh-users/zsh-history-substring-search" \
   "rummik/zsh-tailf" \
